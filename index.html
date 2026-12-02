@@ -1,0 +1,2844 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klinik Utama Shanaya Purwakarta - Layanan Kesehatan Terpadu & Modern</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Supabase JS Client (CDN untuk kompatibilitas langsung di Vercel / Static Hosting) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        shanaya: {
+                            50: '#f2f9ff',
+                            100: '#e2f2fe',
+                            200: '#c3e4fd',
+                            300: '#94d0fc',
+                            400: '#5cb6f8',
+                            500: '#008fd5', // Biru utama logo Shanaya
+                            600: '#0274b3',
+                            700: '#055c91',
+                            800: '#0a4c77',
+                            900: '#0f3f63',
+                            950: '#092841',
+                        },
+                        accent: {
+                            red: '#ff0000',
+                            green: '#70ba9c',
+                            lime: '#bedc19'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 12px 35px -8px rgba(0, 143, 213, 0.12)',
+                        'glow': '0 0 25px rgba(92, 182, 248, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Rollover Effects & Smooth Micro-interactions */
+        .rollover-card {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .rollover-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+        .rollover-card:hover::before {
+            left: 100%;
+        }
+        .rollover-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -10px rgba(0, 143, 213, 0.18);
+        }
+
+        .rollover-btn {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rollover-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 24px -6px rgba(0, 143, 213, 0.32);
+        }
+        .rollover-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .nav-link-rollover {
+            position: relative;
+        }
+        .nav-link-rollover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2.5px;
+            bottom: -4px;
+            left: 50%;
+            background-color: #008fd5;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+            border-radius: 99px;
+        }
+        .nav-link-rollover:hover::after {
+            width: 100%;
+        }
+
+        /* Soft Blue & White Gradient Theme */
+        .hero-soft-blue-bg {
+            background: radial-gradient(circle at 85% 18%, rgba(148, 208, 252, 0.45) 0%, transparent 48%),
+                        radial-gradient(circle at 12% 82%, rgba(112, 186, 156, 0.16) 0%, transparent 45%),
+                        linear-gradient(155deg, #dff1fe 0%, #f1f9ff 48%, #ffffff 100%);
+        }
+
+        .soft-blue-section {
+            background: linear-gradient(180deg, #ffffff 0%, #eef7ff 50%, #ffffff 100%);
+        }
+
+        .soft-blue-card-gradient {
+            background: linear-gradient(135deg, #008fd5 0%, #3aa8e8 100%);
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-shanaya-500 selection:text-white">
+
+    <!-- ==================== NOTIFICATION TOAST (Pengganti alert()) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== NAVIGATION BAR (Soft Glass White & Blue) ==================== -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-white/85 backdrop-blur-md border-b border-shanaya-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo (Presisi 100% sesuai Logo Klinik Utama Shanaya Purwakarta) -->
+                <a href="#beranda" class="flex items-center group focus:outline-none">
+                    <div class="py-1 rounded-2xl transition-transform duration-300 group-hover:scale-[1.03] flex items-center">
+                        <svg class="h-14 sm:h-16 w-auto flex-shrink-0" viewBox="0 0 430 165" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Klinik Utama Shanaya Purwakarta">
+                            <!-- Figur 1: Biru (#008FD5) - Atas -->
+                            <circle cx="44" cy="33" r="10.5" fill="#008FD5"/>
+                            <path d="M64 1 C67 22 62 43 44 59 C65 42 103 43 125 75 C119 42 93 26 70 26 C69 16 66 7 64 1 Z" fill="#008FD5"/>
+
+                            <!-- Figur 2: Hijau Tosca (#72B89A) - Kiri Bawah -->
+                            <circle cx="49" cy="154" r="10.5" fill="#72B89A"/>
+                            <path d="M1 148 C21 138 43 132 65 138 C42 128 29 94 42 62 C16 83 14 114 24 132 C15 137 7 143 1 148 Z" fill="#72B89A"/>
+
+                            <!-- Figur 3: Hijau Lime (#C2DE16) - Kanan Bawah -->
+                            <circle cx="151" cy="94" r="10.5" fill="#C2DE16"/>
+                            <path d="M168 126 C148 121 132 103 127 81 C130 107 110 137 73 140 C105 153 132 139 144 124 C153 126 161 126 168 126 Z" fill="#C2DE16"/>
+
+                            <!-- Palang Merah Utama di Tengah (#FF0000) -->
+                            <path d="M74 61 H93 V80 H112 V99 H93 V118 H74 V99 H55 V80 H74 V61 Z" fill="#FF0000"/>
+
+                            <!-- Tipografi Teks Logo Persis Sesuai Referensi -->
+                            <text x="174" y="68" fill="#000000" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="600" font-size="25.5" letter-spacing="0.4">KLINIK UTAMA</text>
+                            <text x="173" y="105" fill="#000000" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="38.5" letter-spacing="0.6">SHANAYA</text>
+                            <text x="175" y="133" fill="#000000" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="600" font-size="20.5" letter-spacing="1.4">PURWAKARTA</text>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+                    <a href="#beranda" class="nav-link-rollover hover:text-shanaya-600 transition-colors">Beranda</a>
+                    <a href="#promo" class="nav-link-rollover hover:text-shanaya-600 transition-colors">Promo</a>
+                    <a href="#layanan" class="nav-link-rollover hover:text-shanaya-600 transition-colors">Layanan Poli</a>
+                    <a href="#dokter" class="nav-link-rollover hover:text-shanaya-600 transition-colors">Jadwal Dokter</a>
+                    <a href="#booking" class="nav-link-rollover hover:text-shanaya-600 transition-colors">Booking Pasien</a>
+                    <a href="#cek-booking" class="nav-link-rollover hover:text-shanaya-600 transition-colors">Cek Antrean</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="hidden md:flex items-center gap-3">
+                    <button onclick="openAdminModal()" class="rollover-btn px-4 py-2 rounded-xl text-xs font-semibold text-shanaya-700 bg-shanaya-50 border border-shanaya-200 hover:bg-shanaya-100 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-shanaya-500"></i>
+                        <span>Portal Admin</span>
+                    </button>
+                    <a href="#booking" class="rollover-btn px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-shanaya-500 to-sky-400 text-white shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>Daftar Online</span>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-shanaya-700 hover:bg-shanaya-50 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-shanaya-100 px-4 pt-3 pb-6 space-y-2 shadow-lg">
+            <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:bg-shanaya-50 font-medium">Beranda</a>
+            <a href="#promo" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:bg-shanaya-50 font-medium">Promo & Paket</a>
+            <a href="#layanan" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:bg-shanaya-50 font-medium">Layanan Poli</a>
+            <a href="#dokter" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:bg-shanaya-50 font-medium">Jadwal Dokter</a>
+            <a href="#booking" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:bg-shanaya-50 font-medium">Booking Pasien</a>
+            <a href="#cek-booking" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:bg-shanaya-50 font-medium">Cek Status Booking</a>
+            <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+                <a href="#booking" onclick="toggleMobileMenu()" class="w-full py-3 rounded-xl text-center font-bold bg-shanaya-500 text-white">Booking Sekarang</a>
+                <button onclick="toggleMobileMenu(); openAdminModal();" class="w-full py-3 rounded-xl text-center font-semibold border border-shanaya-200 text-shanaya-700 bg-shanaya-50">
+                    <i class="fa-solid fa-lock mr-1.5"></i> Login Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN PUBLIC VIEW ==================== -->
+    <main id="public-view">
+        
+        <!-- HERO SECTION (Gradasi Biru Soft & Putih Bersih) -->
+        <section id="beranda" class="hero-soft-blue-bg pt-28 pb-20 lg:pt-36 lg:pb-28 text-slate-800 relative overflow-hidden">
+            <!-- Dekorasi Lingkaran Cahaya Soft -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-sky-200/50 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-10 w-72 h-72 bg-shanaya-100/70 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <!-- Left Copy -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-shanaya-200 text-shanaya-700 text-xs font-semibold tracking-wide shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span id="hero-badge-display">Layanan Kesehatan Terpadu Purwakarta • Buka Setiap Hari</span>
+                        </div>
+                        
+                        <h1 id="hero-title-display" class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[50px] text-slate-900 leading-[1.15] tracking-tight">
+                            Kesehatan Keluarga Anda Adalah <span class="text-transparent bg-clip-text bg-gradient-to-r from-shanaya-600 via-shanaya-500 to-sky-400">Prioritas Utama</span> Kami
+                        </h1>
+                        
+                        <p id="hero-subtitle-display" class="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
+                            Klinik Utama Shanaya Purwakarta menghadirkan pelayanan dokter spesialis & umum yang ramah, fasilitas diagnostik modern, serta kemudahan pendaftaran pasien online tanpa antre lama.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <a href="#booking" class="rollover-btn px-7 py-4 rounded-2xl bg-gradient-to-r from-shanaya-500 to-sky-400 text-white font-display font-bold text-sm sm:text-base shadow-lg flex items-center gap-2.5">
+                                <i class="fa-solid fa-calendar-plus text-lg"></i>
+                                <span>Booking Jadwal Konsultasi</span>
+                            </a>
+                            <a href="#dokter" class="rollover-btn px-6 py-4 rounded-2xl bg-white hover:bg-shanaya-50 border border-shanaya-200 text-shanaya-700 font-semibold text-sm sm:text-base shadow-sm flex items-center gap-2">
+                                <i class="fa-solid fa-user-doctor text-shanaya-500"></i>
+                                <span>Lihat Jadwal Dokter</span>
+                            </a>
+                        </div>
+
+                        <!-- Statistik Singkat -->
+                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-shanaya-200/70 max-w-lg">
+                            <div>
+                                <p id="hero-stat1-val-display" class="font-display font-extrabold text-2xl sm:text-3xl text-shanaya-600">15+</p>
+                                <p id="hero-stat1-lbl-display" class="text-xs text-slate-500 font-medium">Dokter Spesialis & Umum</p>
+                            </div>
+                            <div>
+                                <p id="hero-stat2-val-display" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600">24 Jam</p>
+                                <p id="hero-stat2-lbl-display" class="text-xs text-slate-500 font-medium">Layanan Gawat Darurat</p>
+                            </div>
+                            <div>
+                                <p id="hero-stat3-val-display" class="font-display font-extrabold text-2xl sm:text-3xl text-sky-500">4.9★</p>
+                                <p id="hero-stat3-lbl-display" class="text-xs text-slate-500 font-medium">Kepuasan Pasien</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Visual Card -->
+                    <div class="lg:col-span-5">
+                        <div class="rollover-card bg-white/80 backdrop-blur-lg border border-shanaya-100 rounded-3xl p-5 sm:p-7 shadow-soft">
+                            <div class="bg-gradient-to-b from-shanaya-50/80 to-white rounded-2xl p-6 text-slate-800 border border-shanaya-100 space-y-5">
+                                <div class="flex items-center justify-between border-b border-shanaya-100 pb-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-2xl bg-shanaya-500 text-white flex items-center justify-center text-xl shadow-sm">
+                                            <i class="fa-solid fa-hospital-user"></i>
+                                        </div>
+                                        <div>
+                                            <h3 id="clinic-card-title-display" class="font-display font-bold text-slate-900">Informasi Klinik</h3>
+                                            <p id="clinic-card-subtitle-display" class="text-xs text-slate-500">Klinik Utama Shanaya Purwakarta</p>
+                                        </div>
+                                    </div>
+                                    <span id="clinic-status-badge-display" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Buka</span>
+                                </div>
+
+                                <div class="space-y-3 text-sm">
+                                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-shanaya-100/80 shadow-2xs">
+                                        <i class="fa-solid fa-location-dot text-shanaya-500 mt-1"></i>
+                                        <div>
+                                            <p class="font-semibold text-slate-800">Lokasi Klinik</p>
+                                            <p id="clinic-address-display" class="text-xs text-slate-600">Purwakarta, Jawa Barat (Akses Mudah & Parkir Luas)</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-shanaya-100/80 shadow-2xs">
+                                        <i class="fa-solid fa-clock text-shanaya-500 mt-1"></i>
+                                        <div>
+                                            <p class="font-semibold text-slate-800">Jam Operasional Poliklinik</p>
+                                            <p id="clinic-hours-display" class="text-xs text-slate-600">Senin - Minggu: 08.00 - 21.00 WIB (UGD 24 Jam)</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-shanaya-100/80 shadow-2xs">
+                                        <i class="fa-solid fa-phone-volume text-shanaya-500 mt-1"></i>
+                                        <div>
+                                            <p class="font-semibold text-slate-800">Kontak & Reservasi Cepat</p>
+                                            <p id="clinic-contact-display" class="text-xs text-slate-600">WhatsApp / Call Center: 0812-3456-7890 • Antrean Online Otomatis</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="#booking" class="rollover-btn w-full py-3.5 rounded-xl bg-shanaya-500 hover:bg-shanaya-600 text-white font-bold text-sm text-center block shadow-md">
+                                    Ambil Nomor Antrean Sekarang
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROMO & PAKET KESEHATAN SECTION -->
+        <section id="promo" class="py-20 bg-white border-b border-shanaya-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-shanaya-600 font-bold text-xs uppercase tracking-widest bg-shanaya-50 border border-shanaya-200 px-4 py-1.5 rounded-full">
+                            <i class="fa-solid fa-tags mr-1.5 text-amber-500"></i>Penawaran Spesial Klinik
+                        </span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-3">Promo & Paket Kesehatan</h2>
+                        <p class="text-slate-600 text-sm mt-2 max-w-2xl">Dapatkan berbagai paket pemeriksaan kesehatan, USG kehamilan, hingga perawatan gigi dengan harga spesial di Klinik Utama Shanaya Purwakarta.</p>
+                    </div>
+                    <a href="#booking" class="rollover-btn px-5 py-3 rounded-xl bg-shanaya-50 hover:bg-shanaya-100 text-shanaya-700 font-bold text-xs border border-shanaya-200 self-start md:self-auto">
+                        Booking Sekarang <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </a>
+                </div>
+
+                <!-- Grid Kartu Promo (Dirender dinamis dari data promo) -->
+                <div id="promos-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+            </div>
+        </section>
+
+        <!-- LAYANAN UNGGULAN (Latar Putih ke Biru Soft) -->
+        <section id="layanan" class="py-20 soft-blue-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-shanaya-600 font-bold text-xs uppercase tracking-widest bg-shanaya-100/80 px-4 py-1.5 rounded-full">Poliklinik & Fasilitas</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-4">Layanan Medis Profesional</h2>
+                    <p class="text-slate-600 mt-3 text-sm sm:text-base">Arahkan kursor pada kartu layanan untuk melihat detail fasilitas unggulan Klinik Utama Shanaya Purwakarta.</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div class="rollover-card group bg-white rounded-3xl p-7 border border-shanaya-100 shadow-soft hover:bg-gradient-to-br hover:from-shanaya-500 hover:to-sky-400 hover:border-transparent">
+                        <div class="w-14 h-14 rounded-2xl bg-shanaya-50 text-shanaya-600 group-hover:bg-white/25 group-hover:text-white flex items-center justify-center text-2xl mb-5 transition-colors">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-white mb-2 transition-colors">Poli Umum & UGD 24 Jam</h3>
+                        <p class="text-slate-600 group-hover:text-white/90 text-sm leading-relaxed mb-5 transition-colors">
+                            Penanganan medis umum, pemeriksaan kesehatan berkala, tindakan bedah minor, serta layanan kegawatdaruratan 24 jam.
+                        </p>
+                        <button onclick="selectServiceForBooking('Poli Umum & UGD')" class="inline-flex items-center gap-2 text-xs font-bold text-shanaya-600 group-hover:text-white transition-colors">
+                            <span>Booking Poli Ini</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="rollover-card group bg-white rounded-3xl p-7 border border-shanaya-100 shadow-soft hover:bg-gradient-to-br hover:from-shanaya-500 hover:to-sky-400 hover:border-transparent">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 group-hover:bg-white/25 group-hover:text-white flex items-center justify-center text-2xl mb-5 transition-colors">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-white mb-2 transition-colors">Poli Spesialis Penyakit Dalam</h3>
+                        <p class="text-slate-600 group-hover:text-white/90 text-sm leading-relaxed mb-5 transition-colors">
+                            Konsultasi dan manajemen penyakit kronis seperti hipertensi, diabetes melitus, gangguan pencernaan, dan metabolik.
+                        </p>
+                        <button onclick="selectServiceForBooking('Poli Spesialis Penyakit Dalam')" class="inline-flex items-center gap-2 text-xs font-bold text-shanaya-600 group-hover:text-white transition-colors">
+                            <span>Booking Poli Ini</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="rollover-card group bg-white rounded-3xl p-7 border border-shanaya-100 shadow-soft hover:bg-gradient-to-br hover:from-shanaya-500 hover:to-sky-400 hover:border-transparent">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:bg-white/25 group-hover:text-white flex items-center justify-center text-2xl mb-5 transition-colors">
+                            <i class="fa-solid fa-baby"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-white mb-2 transition-colors">Poli Kandungan (Obgyn) & Anak</h3>
+                        <p class="text-slate-600 group-hover:text-white/90 text-sm leading-relaxed mb-5 transition-colors">
+                            Pemeriksaan kehamilan USG 4D, program hamil, imunisasi anak lengkap, serta pemantauan tumbuh kembang buah hati.
+                        </p>
+                        <button onclick="selectServiceForBooking('Poli Kandungan & Anak')" class="inline-flex items-center gap-2 text-xs font-bold text-shanaya-600 group-hover:text-white transition-colors">
+                            <span>Booking Poli Ini</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="rollover-card group bg-white rounded-3xl p-7 border border-shanaya-100 shadow-soft hover:bg-gradient-to-br hover:from-shanaya-500 hover:to-sky-400 hover:border-transparent">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-white/25 group-hover:text-white flex items-center justify-center text-2xl mb-5 transition-colors">
+                            <i class="fa-solid fa-tooth"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-white mb-2 transition-colors">Poli Gigi & Estetika</h3>
+                        <p class="text-slate-600 group-hover:text-white/90 text-sm leading-relaxed mb-5 transition-colors">
+                            Perawatan saluran akar, pembersihan karang gigi (scaling), penambalan estetika, pencabutan, dan pemasangan kawat gigi.
+                        </p>
+                        <button onclick="selectServiceForBooking('Poli Gigi & Estetika')" class="inline-flex items-center gap-2 text-xs font-bold text-shanaya-600 group-hover:text-white transition-colors">
+                            <span>Booking Poli Ini</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="rollover-card group bg-white rounded-3xl p-7 border border-shanaya-100 shadow-soft hover:bg-gradient-to-br hover:from-shanaya-500 hover:to-sky-400 hover:border-transparent">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 group-hover:bg-white/25 group-hover:text-white flex items-center justify-center text-2xl mb-5 transition-colors">
+                            <i class="fa-solid fa-microscope"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-white mb-2 transition-colors">Laboratorium & Radiologi</h3>
+                        <p class="text-slate-600 group-hover:text-white/90 text-sm leading-relaxed mb-5 transition-colors">
+                            Cek darah lengkap, profil lipid, fungsi hati & ginjal, EKG jantung, hingga layanan Medical Check Up (MCU) perusahaan.
+                        </p>
+                        <button onclick="selectServiceForBooking('Laboratorium & MCU')" class="inline-flex items-center gap-2 text-xs font-bold text-shanaya-600 group-hover:text-white transition-colors">
+                            <span>Booking Poli Ini</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="rollover-card group bg-white rounded-3xl p-7 border border-shanaya-100 shadow-soft hover:bg-gradient-to-br hover:from-shanaya-500 hover:to-sky-400 hover:border-transparent">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 group-hover:bg-white/25 group-hover:text-white flex items-center justify-center text-2xl mb-5 transition-colors">
+                            <i class="fa-solid fa-pills"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-white mb-2 transition-colors">Instalasi Farmasi Terpadu</h3>
+                        <p class="text-slate-600 group-hover:text-white/90 text-sm leading-relaxed mb-5 transition-colors">
+                            Penyediaan obat-obatan resep dan non-resep yang lengkap, terjamin keasliannya dengan pendampingan apoteker profesional.
+                        </p>
+                        <button onclick="selectServiceForBooking('Poli Umum & UGD')" class="inline-flex items-center gap-2 text-xs font-bold text-shanaya-600 group-hover:text-white transition-colors">
+                            <span>Konsultasi Resep</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- JADWAL DOKTER SECTION (Latar Gradasi Biru Soft & Putih + Filter Poliklinik + Tabel Ringkasan Jadwal) -->
+        <section id="dokter" class="py-20 bg-gradient-to-b from-shanaya-50 via-sky-50/70 to-white border-y border-shanaya-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="text-shanaya-600 font-bold text-xs uppercase tracking-widest bg-white border border-shanaya-200 px-3.5 py-1.5 rounded-full">Informasi Praktik Dokter</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-3">Jadwal Dokter Spesialis & Umum</h2>
+                        <p class="text-slate-600 text-sm mt-2 max-w-xl">Temukan jadwal praktik dokter Klinik Utama Shanaya Purwakarta. Klik tombol booking pada kartu dokter untuk otomatis mengisi formulir pendaftaran.</p>
+                    </div>
+                    
+                    <!-- Filter Poliklinik -->
+                    <div class="flex flex-wrap gap-2" id="doctor-filter-buttons">
+                        <button onclick="filterDoctors('ALL', this)" class="doc-filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-shanaya-500 text-white shadow-sm transition-all">Semua Poli</button>
+                        <button onclick="filterDoctors('Poli Spesialis Penyakit Dalam', this)" class="doc-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-shanaya-200 hover:bg-shanaya-50 transition-all">Penyakit Dalam</button>
+                        <button onclick="filterDoctors('Poli Kandungan & Anak', this)" class="doc-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-shanaya-200 hover:bg-shanaya-50 transition-all">Obgyn & Anak</button>
+                        <button onclick="filterDoctors('Poli Gigi & Estetika', this)" class="doc-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-shanaya-200 hover:bg-shanaya-50 transition-all">Poli Gigi</button>
+                        <button onclick="filterDoctors('Poli Umum & UGD', this)" class="doc-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-shanaya-200 hover:bg-shanaya-50 transition-all">Dokter Umum</button>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Dokter (Dirender dinamis dari data jadwal dokter) -->
+                <div id="doctors-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- HALAMAN / SECTION BOOKING PASIEN (Gradasi Biru Soft & Putih) -->
+        <section id="booking" class="py-20 bg-gradient-to-b from-white via-shanaya-50/90 to-white relative">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-[2rem] shadow-soft border border-shanaya-100 overflow-hidden grid lg:grid-cols-12">
+                    
+                    <!-- Info Sidebar (Kiri - Gradasi Biru Soft yang Cerah) -->
+                    <div class="lg:col-span-5 soft-blue-card-gradient p-8 sm:p-10 text-white flex flex-col justify-between">
+                        <div class="space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
+                                <i class="fa-solid fa-bolt text-amber-200"></i>
+                                <span>Konfirmasi Instan</span>
+                            </div>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
+                                Formulir Pendaftaran & Booking Pasien
+                            </h2>
+                            <p class="text-white/90 text-sm leading-relaxed">
+                                Isi data diri dan jadwal kunjungan Anda dengan benar. Setelah dikirim, Anda akan mendapatkan <strong>Kode Booking</strong> untuk ditunjukkan di meja resepsionis Klinik Utama Shanaya.
+                            </p>
+
+                            <div class="space-y-4 pt-4">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-sky-200">
+                                        <i class="fa-solid fa-1"></i>
+                                    </div>
+                                    <p class="text-sm font-medium">Pilih Poliklinik & Dokter Tujuan</p>
+                                </div>
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-sky-200">
+                                        <i class="fa-solid fa-2"></i>
+                                    </div>
+                                    <p class="text-sm font-medium">Tentukan Tanggal & Sesi Jam Kunjungan</p>
+                                </div>
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-sky-200">
+                                        <i class="fa-solid fa-3"></i>
+                                    </div>
+                                    <p class="text-sm font-medium">Simpan Kode Antrean Digital Anda</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Koneksi Database -->
+                        <div class="mt-8 pt-6 border-t border-white/15">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-sky-200">Status Database Cloud:</span>
+                                <span id="db-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Siap Digunakan
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Input (Kanan) -->
+                    <div class="lg:col-span-7 p-8 sm:p-10">
+                        <form id="patient-booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-5">
+                            <div class="grid sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Nama Lengkap Pasien *</label>
+                                    <input type="text" id="patient_name" required placeholder="Contoh: Budi Santoso"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Nomor WhatsApp Aktif *</label>
+                                    <input type="tel" id="patient_phone" required placeholder="0812xxxxxxxx"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm transition-all">
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Pilih Poliklinik *</label>
+                                    <select id="clinic_service" required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm bg-white transition-all">
+                                        <option value="Poli Umum & UGD">Poli Umum & UGD</option>
+                                        <option value="Poli Spesialis Penyakit Dalam">Poli Spesialis Penyakit Dalam</option>
+                                        <option value="Poli Kandungan & Anak">Poli Kandungan & Anak</option>
+                                        <option value="Poli Gigi & Estetika">Poli Gigi & Estetika</option>
+                                        <option value="Laboratorium & MCU">Laboratorium & MCU</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Pilih Dokter *</label>
+                                    <select id="doctor_name" required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm bg-white transition-all">
+                                        <option value="Dokter Jaga / Sesuai Jadwal">Dokter Jaga / Sesuai Jadwal</option>
+                                        <option value="dr. Hendra Wijaya, Sp.PD">dr. Hendra Wijaya, Sp.PD</option>
+                                        <option value="dr. Ratna Sari, Sp.OG">dr. Ratna Sari, Sp.OG</option>
+                                        <option value="dr. Dimas Prakoso, Sp.A">dr. Dimas Prakoso, Sp.A</option>
+                                        <option value="drg. Nabila Putri">drg. Nabila Putri</option>
+                                        <option value="dr. Rizky Pratama">dr. Rizky Pratama</option>
+                                        <option value="dr. Anisa Rahmawati">dr. Anisa Rahmawati</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Tanggal Kunjungan *</label>
+                                    <input type="date" id="booking_date" required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Sesi Jam Kunjungan *</label>
+                                    <select id="booking_time" required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm bg-white transition-all">
+                                        <option value="Pagi (08:00 - 12:00 WIB)">Pagi (08:00 - 12:00 WIB)</option>
+                                        <option value="Siang (13:00 - 16:00 WIB)">Siang (13:00 - 16:00 WIB)</option>
+                                        <option value="Sore / Malam (17:00 - 21:00 WIB)">Sore / Malam (17:00 - 21:00 WIB)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Keluhan Utama / Catatan Tambahan</label>
+                                <textarea id="complaint" rows="2" placeholder="Tuliskan keluhan singkat yang dirasakan..."
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm transition-all"></textarea>
+                            </div>
+
+                            <button type="submit" id="submit-booking-btn" class="rollover-btn w-full py-4 rounded-2xl bg-gradient-to-r from-shanaya-600 to-sky-500 text-white font-display font-bold text-base shadow-lg flex items-center justify-center gap-2.5">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Kirim Reservasi Pasien</span>
+                            </button>
+                        </form>
+
+                        <!-- Bukti Booking Sukses (Muncul otomatis setelah submit) -->
+                        <div id="booking-receipt" class="hidden mt-6 p-6 rounded-2xl bg-shanaya-50 border-2 border-dashed border-shanaya-400 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 text-emerald-600 font-bold">
+                                    <i class="fa-solid fa-circle-check text-xl"></i>
+                                    <span>Reservasi Berhasil Terdaftar!</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="copyBookingCode()" class="px-3 py-1.5 rounded-lg bg-shanaya-500 text-white text-xs font-semibold hover:bg-shanaya-600">
+                                        <i class="fa-regular fa-copy mr-1"></i> Salin Kode
+                                    </button>
+                                    <a id="receipt-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i> Kirim ke WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-shanaya-100 grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <span class="text-slate-400 block">Kode Antrean</span>
+                                    <strong id="receipt-code" class="text-lg font-display font-extrabold text-shanaya-600">SHN-0000</strong>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block">Nama Pasien</span>
+                                    <strong id="receipt-name" class="text-sm text-slate-800">-</strong>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block">Poliklinik</span>
+                                    <strong id="receipt-service" class="text-sm text-slate-800">-</strong>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block">Jadwal</span>
+                                    <strong id="receipt-schedule" class="text-sm text-slate-800">-</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CEK STATUS ANTREAN PASIEN -->
+        <section id="cek-booking" class="py-16 bg-white">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+                <h3 class="font-display font-bold text-2xl text-slate-900">Cek Status Reservasi Anda</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-6">Masukkan Kode Booking (contoh: SHN-8421) atau Nomor WhatsApp Anda.</p>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="search-booking-input" placeholder="Masukkan Kode Booking atau No. HP..."
+                        class="flex-1 px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-shanaya-500 outline-none text-sm">
+                    <button onclick="checkPatientBooking()" class="rollover-btn px-7 py-3.5 rounded-2xl bg-shanaya-700 text-white font-bold text-sm">
+                        <i class="fa-solid fa-magnifying-glass mr-2"></i>Cek Status
+                    </button>
+                </div>
+
+                <div id="search-booking-result" class="mt-6 text-left hidden"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ADMIN DASHBOARD VIEW (Tersembunyi hingga login berhasil) ==================== -->
+    <section id="admin-dashboard-view" class="hidden min-h-screen pt-24 pb-16 bg-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            
+            <!-- Top Bar Admin -->
+            <div class="bg-shanaya-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-sky-300 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Dashboard Administrator • Klinik Utama Shanaya</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">Panel Manajemen Klinik & Jadwal</h1>
+                    <p class="text-sky-200/80 text-xs sm:text-sm mt-1">Kelola antrean pasien, atur jadwal dokter spesialis & umum, serta sinkronisasi database Supabase.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openSupabaseConfigModal()" class="rollover-btn px-4 py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 hover:text-white text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-database"></i>
+                        <span>Setup Supabase & SQL</span>
+                    </button>
+                    <button onclick="refreshAllAdminData()" class="rollover-btn px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="rollover-btn px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar Admin</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Admin -->
+            <div class="flex flex-wrap items-center gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm w-fit">
+                <button id="tab-btn-bookings" onclick="switchAdminTab('bookings')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-shanaya-600 text-white shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Data Booking Pasien</span>
+                </button>
+                <button id="tab-btn-doctors" onclick="switchAdminTab('doctors')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <span>Kelola Jadwal Dokter</span>
+                </button>
+                <button id="tab-btn-promos" onclick="switchAdminTab('promos')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-tags"></i>
+                    <span>Kelola Promo</span>
+                </button>
+                <button id="tab-btn-clinic-info" onclick="switchAdminTab('clinic-info')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-hospital"></i>
+                    <span>Header & Info Klinik</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: MANAJEMEN BOOKING PASIEN -->
+            <div id="admin-tab-bookings" class="space-y-6">
+                <!-- Statistik Ringkas Admin -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500">Total Reservasi</span>
+                        <p id="stat-total" class="font-display font-extrabold text-3xl text-shanaya-700 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-amber-600">Menunggu Konfirmasi</span>
+                        <p id="stat-pending" class="font-display font-extrabold text-3xl text-amber-500 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-sky-600">Terkonfirmasi</span>
+                        <p id="stat-confirmed" class="font-display font-extrabold text-3xl text-sky-500 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-emerald-600">Selesai Dilayani</span>
+                        <p id="stat-completed" class="font-display font-extrabold text-3xl text-emerald-500 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Filter & Tabel Data Pasien -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <h3 class="font-display font-bold text-lg text-slate-800">Daftar Antrean Masuk</h3>
+                            <span id="admin-source-tag" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-shanaya-100 text-shanaya-700">Local Demo Mode</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="filter-status" onchange="renderAdminTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 outline-none">
+                                <option value="ALL">Semua Status</option>
+                                <option value="Menunggu">Menunggu</option>
+                                <option value="Terkonfirmasi">Terkonfirmasi</option>
+                                <option value="Selesai">Selesai</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                            </select>
+                            <input type="text" id="admin-search" onkeyup="renderAdminTable()" placeholder="Cari nama / kode..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-4 px-5">Kode</th>
+                                    <th class="py-4 px-5">Data Pasien</th>
+                                    <th class="py-4 px-5">Poli & Dokter</th>
+                                    <th class="py-4 px-5">Jadwal Kunjungan</th>
+                                    <th class="py-4 px-5">Status</th>
+                                    <th class="py-4 px-5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi dinamis oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MANAJEMEN JADWAL DOKTER SPESIALIS & UMUM -->
+            <div id="admin-tab-doctors" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Daftar Jadwal Dokter Spesialis & Umum</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Perubahan jadwal akan langsung tampil pada halaman depan & formulir booking pasien.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="resetDefaultDoctors()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-2 transition-colors">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span>Reset Default</span>
+                            </button>
+                            <button onclick="openDoctorFormModal()" class="rollover-btn px-5 py-2.5 rounded-xl bg-shanaya-600 hover:bg-shanaya-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah Dokter / Jadwal</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-4 px-5">Dokter & Spesialisasi</th>
+                                    <th class="py-4 px-5">Poliklinik</th>
+                                    <th class="py-4 px-5">Jadwal Sesi 1</th>
+                                    <th class="py-4 px-5">Jadwal Sesi 2</th>
+                                    <th class="py-4 px-5">Status Praktik</th>
+                                    <th class="py-4 px-5 text-right">Aksi Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-doctors-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi dinamis oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: MANAJEMEN PROMO & PAKET KESEHATAN -->
+            <div id="admin-tab-promos" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Daftar Promo & Paket Kesehatan</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Tambahkan foto banner, harga promo, dan keterangan penawaran untuk ditampilkan di halaman depan.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="resetDefaultPromos()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-2 transition-colors">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span>Reset Default</span>
+                            </button>
+                            <button onclick="openPromoFormModal()" class="rollover-btn px-5 py-2.5 rounded-xl bg-shanaya-600 hover:bg-shanaya-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah Promo Baru</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-4 px-5">Foto & Judul Promo</th>
+                                    <th class="py-4 px-5">Keterangan Promo</th>
+                                    <th class="py-4 px-5">Harga / Diskon</th>
+                                    <th class="py-4 px-5">Masa Berlaku</th>
+                                    <th class="py-4 px-5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-promos-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi dinamis oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: KELOLA HEADER & INFORMASI KLINIK -->
+            <div id="admin-tab-clinic-info" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Pengaturan Header Utama & Informasi Klinik</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Sesuaikan teks sambutan pada Hero Header, statistik klinik, alamat, jam operasional, dan kontak pada halaman depan.</p>
+                        </div>
+                        <button type="button" onclick="resetDefaultClinicInfo()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-2 transition-colors self-start sm:self-auto">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Reset Default</span>
+                        </button>
+                    </div>
+
+                    <form id="admin-clinic-info-form" onsubmit="handleSaveClinicInfo(event)" class="p-6 sm:p-8 space-y-8">
+                        <!-- Bagian 1: Pengaturan Hero Header -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2 text-shanaya-700 font-display font-bold text-sm border-b border-shanaya-100 pb-2">
+                                <i class="fa-solid fa-window-maximize text-shanaya-500"></i>
+                                <span>1. Konten Header Utama (Hero Banner)</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Teks Badge Atas Header *</label>
+                                <input type="text" id="cfg-hero-badge" required placeholder="Contoh: Layanan Kesehatan Terpadu Purwakarta • Buka Setiap Hari"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                            </div>
+
+                            <div class="grid sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Utama (Bagian Awal) *</label>
+                                    <input type="text" id="cfg-hero-title-prefix" required placeholder="Kesehatan Keluarga Anda Adalah"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-shanaya-700 mb-1">Teks Sorotan Biru (Highlight) *</label>
+                                    <input type="text" id="cfg-hero-title-highlight" required placeholder="Prioritas Utama"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Utama (Bagian Akhir)</label>
+                                    <input type="text" id="cfg-hero-title-suffix" placeholder="Kami"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi / Subjudul Header *</label>
+                                <textarea id="cfg-hero-subtitle" rows="2" required placeholder="Deskripsi singkat profil klinik..."
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500"></textarea>
+                            </div>
+
+                            <!-- 3 Statistik Header -->
+                            <div class="grid sm:grid-cols-3 gap-4 pt-2">
+                                <div class="p-3.5 rounded-2xl bg-shanaya-50/70 border border-shanaya-100 space-y-2">
+                                    <span class="text-[11px] font-bold text-shanaya-700 uppercase">Statistik 1</span>
+                                    <input type="text" id="cfg-stat1-val" required placeholder="15+" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold outline-none focus:border-shanaya-500">
+                                    <input type="text" id="cfg-stat1-lbl" required placeholder="Dokter Spesialis & Umum" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-shanaya-50/70 border border-shanaya-100 space-y-2">
+                                    <span class="text-[11px] font-bold text-shanaya-700 uppercase">Statistik 2</span>
+                                    <input type="text" id="cfg-stat2-val" required placeholder="24 Jam" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold outline-none focus:border-shanaya-500">
+                                    <input type="text" id="cfg-stat2-lbl" required placeholder="Layanan Gawat Darurat" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-shanaya-50/70 border border-shanaya-100 space-y-2">
+                                    <span class="text-[11px] font-bold text-shanaya-700 uppercase">Statistik 3</span>
+                                    <input type="text" id="cfg-stat3-val" required placeholder="4.9★" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold outline-none focus:border-shanaya-500">
+                                    <input type="text" id="cfg-stat3-lbl" required placeholder="Kepuasan Pasien" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian 2: Kartu Informasi Klinik -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2 text-shanaya-700 font-display font-bold text-sm border-b border-shanaya-100 pb-2">
+                                <i class="fa-solid fa-hospital-user text-shanaya-500"></i>
+                                <span>2. Detail Kartu Informasi Klinik & Footer</span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kartu Informasi *</label>
+                                    <input type="text" id="cfg-clinic-title" required placeholder="Informasi Klinik"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Cabang / Subjudul *</label>
+                                    <input type="text" id="cfg-clinic-subtitle" required placeholder="Klinik Utama Shanaya Purwakarta"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Status Operasional Klinik *</label>
+                                    <select id="cfg-clinic-status" required
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-shanaya-500">
+                                        <option value="Buka">Buka (Hijau)</option>
+                                        <option value="UGD 24 Jam">UGD 24 Jam (Hijau)</option>
+                                        <option value="Tutup Sementara">Tutup Sementara (Merah)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Klinik *</label>
+                                    <input type="text" id="cfg-clinic-address" required placeholder="Jl. Raya Purwakarta No. 88, Purwakarta, Jawa Barat"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Operasional Poliklinik *</label>
+                                    <input type="text" id="cfg-clinic-hours" required placeholder="Senin - Minggu: 08.00 - 21.00 WIB (UGD 24 Jam)"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Teks Tampilan Kontak Klinik *</label>
+                                    <input type="text" id="cfg-clinic-contact" required placeholder="WhatsApp / Call Center: 0812-3456-7890"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-emerald-700 mb-1">Nomor WhatsApp Penerima Booking (Format 628...) *</label>
+                                    <input type="tel" id="cfg-clinic-whatsapp" required placeholder="Contoh: 6281234567890"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-xs sm:text-sm outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tagline Footer Klinik *</label>
+                                <input type="text" id="cfg-footer-tagline" required placeholder="Pelayanan Kesehatan Modern, Ramah & Profesional • Purwakarta, Jawa Barat"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button type="submit" class="rollover-btn px-7 py-3.5 rounded-2xl bg-gradient-to-r from-shanaya-600 to-sky-500 text-white font-display font-bold text-sm shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Simpan Perubahan Header & Info Klinik</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <!-- ==================== FOOTER (Gradasi Biru Soft & Putih) ==================== -->
+    <footer class="bg-gradient-to-b from-shanaya-50 to-shanaya-100/70 text-slate-600 py-12 border-t border-shanaya-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex flex-col items-center md:items-start text-center md:text-left">
+                <svg class="h-12 w-auto mb-2" viewBox="0 0 430 165" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Klinik Utama Shanaya Purwakarta">
+                    <circle cx="44" cy="33" r="10.5" fill="#008FD5"/>
+                    <path d="M64 1 C67 22 62 43 44 59 C65 42 103 43 125 75 C119 42 93 26 70 26 C69 16 66 7 64 1 Z" fill="#008FD5"/>
+                    <circle cx="49" cy="154" r="10.5" fill="#72B89A"/>
+                    <path d="M1 148 C21 138 43 132 65 138 C42 128 29 94 42 62 C16 83 14 114 24 132 C15 137 7 143 1 148 Z" fill="#72B89A"/>
+                    <circle cx="151" cy="94" r="10.5" fill="#C2DE16"/>
+                    <path d="M168 126 C148 121 132 103 127 81 C130 107 110 137 73 140 C105 153 132 139 144 124 C153 126 161 126 168 126 Z" fill="#C2DE16"/>
+                    <path d="M74 61 H93 V80 H112 V99 H93 V118 H74 V99 H55 V80 H74 V61 Z" fill="#FF0000"/>
+                    <text x="174" y="68" fill="#000000" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="600" font-size="25.5" letter-spacing="0.4">KLINIK UTAMA</text>
+                    <text x="173" y="105" fill="#000000" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="38.5" letter-spacing="0.6">SHANAYA</text>
+                    <text x="175" y="133" fill="#000000" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="600" font-size="20.5" letter-spacing="1.4">PURWAKARTA</text>
+                </svg>
+                <p id="footer-tagline-display" class="text-xs text-slate-500">Pelayanan Kesehatan Modern, Ramah & Profesional • Purwakarta, Jawa Barat</p>
+            </div>
+            <div class="flex items-center gap-6 text-xs font-semibold">
+                <a href="#beranda" class="hover:text-shanaya-600">Beranda</a>
+                <a href="#promo" class="hover:text-shanaya-600">Promo</a>
+                <a href="#layanan" class="hover:text-shanaya-600">Layanan</a>
+                <a href="#dokter" class="hover:text-shanaya-600">Jadwal Dokter</a>
+                <a href="#booking" class="hover:text-shanaya-600">Booking</a>
+                <button onclick="openAdminModal()" class="text-shanaya-600 hover:text-shanaya-700 font-bold">Admin Login</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL LOGIN ADMIN (DENGAN PASSWORD) ==================== -->
+    <div id="admin-login-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-shanaya-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-shanaya-100 relative animate-[fadeIn_0.25s_ease-out]">
+            <button onclick="closeAdminModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-shanaya-100 text-shanaya-600 flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-2xl text-slate-900">Login Portal Admin</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-6">Masukkan kata sandi administrator Klinik Utama Shanaya untuk mengakses database pasien.</p>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Password Admin</label>
+                    <div class="relative">
+                        <input type="password" id="admin-password-input" required placeholder="Masukkan password..."
+                            class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:border-shanaya-500 focus:ring-4 focus:ring-shanaya-500/15 outline-none text-sm pr-11">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600">
+                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="rollover-btn w-full py-3.5 rounded-xl bg-shanaya-600 hover:bg-shanaya-700 text-white font-bold text-sm shadow-lg">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIGURASI SUPABASE & PANDUAN VERCEL ==================== -->
+    <div id="supabase-config-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-shanaya-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-8 relative">
+            <button onclick="closeSupabaseConfigModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-extrabold text-xl text-slate-900">Integrasi Database Supabase & Vercel</h3>
+                    <p class="text-xs text-slate-500">Hubungkan proyek Supabase Anda untuk penyimpanan cloud permanen.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL</label>
+                        <input type="url" id="sb-url-input" placeholder="https://xyzcompany.supabase.co"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-shanaya-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Anon Public Key</label>
+                        <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-shanaya-500">
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                        Simpan & Hubungkan Supabase
+                    </button>
+                    <button onclick="resetSupabaseConfig()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                        Gunakan Mode Lokal
+                    </button>
+                </div>
+
+                <!-- SQL Schema untuk dicopy ke Supabase SQL Editor -->
+                <div class="bg-slate-900 text-sky-100 rounded-2xl p-4 text-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-emerald-400">SQL Schema (Jalankan di Supabase SQL Editor):</span>
+                        <button onclick="copySqlSchema()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white text-[11px]">
+                            <i class="fa-regular fa-copy mr-1"></i> Salin SQL
+                        </button>
+                    </div>
+                    <pre id="sql-schema-code" class="overflow-x-auto text-[11px] leading-relaxed text-slate-300 font-mono">CREATE TABLE IF NOT EXISTS bookings (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  booking_code TEXT UNIQUE NOT NULL,
+  patient_name TEXT NOT NULL,
+  patient_phone TEXT NOT NULL,
+  clinic_service TEXT NOT NULL,
+  doctor_name TEXT NOT NULL,
+  booking_date DATE NOT NULL,
+  booking_time TEXT NOT NULL,
+  complaint TEXT,
+  status TEXT DEFAULT 'Menunggu',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS doctors (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL,
+  specialty TEXT NOT NULL,
+  poli_category TEXT NOT NULL,
+  poli_badge TEXT NOT NULL,
+  day_1 TEXT NOT NULL,
+  time_1 TEXT NOT NULL,
+  day_2 TEXT,
+  time_2 TEXT,
+  status_label TEXT DEFAULT 'Praktik Aktif',
+  photo_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS promos (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  title TEXT NOT NULL,
+  badge TEXT NOT NULL,
+  description TEXT NOT NULL,
+  price_label TEXT NOT NULL,
+  original_price TEXT,
+  valid_until TEXT NOT NULL,
+  poli_target TEXT NOT NULL,
+  photo_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Aktifkan akses publik untuk booking pasien, jadwal dokter & admin
+ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public insert" ON bookings FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public select" ON bookings FOR SELECT USING (true);
+CREATE POLICY "Allow public update" ON bookings FOR UPDATE USING (true);
+CREATE POLICY "Allow public delete" ON bookings FOR DELETE USING (true);
+
+ALTER TABLE doctors ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public all doctors" ON doctors FOR ALL USING (true) WITH CHECK (true);
+
+ALTER TABLE promos ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public all promos" ON promos FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS clinic_settings (
+  id INT PRIMARY KEY DEFAULT 1,
+  hero_badge TEXT NOT NULL,
+  hero_title_prefix TEXT NOT NULL,
+  hero_title_highlight TEXT NOT NULL,
+  hero_title_suffix TEXT,
+  hero_subtitle TEXT NOT NULL,
+  stat1_val TEXT NOT NULL,
+  stat1_lbl TEXT NOT NULL,
+  stat2_val TEXT NOT NULL,
+  stat2_lbl TEXT NOT NULL,
+  stat3_val TEXT NOT NULL,
+  stat3_lbl TEXT NOT NULL,
+  clinic_title TEXT NOT NULL,
+  clinic_subtitle TEXT NOT NULL,
+  clinic_status TEXT NOT NULL,
+  clinic_address TEXT NOT NULL,
+  clinic_hours TEXT NOT NULL,
+  clinic_contact TEXT NOT NULL,
+  footer_tagline TEXT NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE clinic_settings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public all clinic_settings" ON clinic_settings FOR ALL USING (true) WITH CHECK (true);</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH / EDIT PROMO (ADMIN) ==================== -->
+    <div id="promo-form-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-shanaya-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-shanaya-100 my-8 relative">
+            <button onclick="closePromoFormModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div>
+                    <h3 id="promo-modal-title" class="font-display font-extrabold text-xl text-slate-900">Tambah Promo Baru</h3>
+                    <p class="text-xs text-slate-500">Masukkan foto banner promo dan keterangan lengkap paket kesehatan.</p>
+                </div>
+            </div>
+
+            <form id="admin-promo-form" onsubmit="handleSavePromo(event)" class="space-y-4">
+                <input type="hidden" id="promo-id">
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Promo / Paket *</label>
+                        <input type="text" id="promo-title" required placeholder="Contoh: Paket Medical Check Up Lengkap"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Label Badge Promo *</label>
+                        <input type="text" id="promo-badge" required placeholder="Contoh: HEMAT 30% / TERLARIS"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Detail Layanan Promo *</label>
+                    <textarea id="promo-description" rows="3" required placeholder="Tuliskan rincian pemeriksaan, syarat, atau fasilitas yang didapatkan pasien..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500"></textarea>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Harga Promo *</label>
+                        <input type="text" id="promo-price" required placeholder="Contoh: Rp 299.000"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Harga Normal (Coret - Opsional)</label>
+                        <input type="text" id="promo-original-price" placeholder="Contoh: Rp 450.000"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku *</label>
+                        <input type="text" id="promo-valid-until" required placeholder="Contoh: Berlaku s/d 31 Desember 2026"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Poliklinik Tujuan Booking *</label>
+                        <select id="promo-poli-target" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-shanaya-500">
+                            <option value="Laboratorium & MCU">Laboratorium & MCU</option>
+                            <option value="Poli Kandungan & Anak">Poli Kandungan & Anak</option>
+                            <option value="Poli Gigi & Estetika">Poli Gigi & Estetika</option>
+                            <option value="Poli Spesialis Penyakit Dalam">Poli Spesialis Penyakit Dalam</option>
+                            <option value="Poli Umum & UGD">Poli Umum & UGD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Foto Promo (Upload dari Perangkat atau Tempel URL Foto)</label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="url" id="promo-photo-url" placeholder="https://contoh.com/gambar-promo.jpg"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-shanaya-50 hover:bg-shanaya-100 border border-shanaya-200 text-shanaya-700 text-xs font-bold flex items-center justify-center gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-image"></i>
+                            <span>Pilih Foto</span>
+                            <input type="file" id="promo-photo-file" accept="image/*" onchange="handlePromoImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Anda bisa memilih file foto langsung dari komputer/HP atau menempelkan link gambar.</p>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closePromoFormModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                        Batal
+                    </button>
+                    <button type="submit" class="rollover-btn px-6 py-2.5 rounded-xl bg-shanaya-600 hover:bg-shanaya-700 text-white text-xs font-bold shadow-md">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Promo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH / EDIT JADWAL DOKTER (ADMIN) ==================== -->
+    <div id="doctor-form-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-shanaya-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-shanaya-100 my-8 relative">
+            <button onclick="closeDoctorFormModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-11 h-11 rounded-xl bg-shanaya-100 text-shanaya-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <div>
+                    <h3 id="doctor-modal-title" class="font-display font-extrabold text-xl text-slate-900">Edit Jadwal Dokter</h3>
+                    <p class="text-xs text-slate-500">Perbarui informasi dokter spesialis atau dokter umum Klinik Utama Shanaya.</p>
+                </div>
+            </div>
+
+            <form id="admin-doctor-form" onsubmit="handleSaveDoctor(event)" class="space-y-4">
+                <input type="hidden" id="doc-id">
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar Dokter *</label>
+                        <input type="text" id="doc-name" required placeholder="Contoh: dr. Hendra Wijaya, Sp.PD"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Spesialisasi *</label>
+                        <input type="text" id="doc-specialty" required placeholder="Contoh: Konsultan Penyakit Dalam"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Poliklinik *</label>
+                        <select id="doc-poli-category" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-shanaya-500">
+                            <option value="Poli Spesialis Penyakit Dalam">Poli Spesialis Penyakit Dalam</option>
+                            <option value="Poli Kandungan & Anak">Poli Kandungan & Anak</option>
+                            <option value="Poli Gigi & Estetika">Poli Gigi & Estetika</option>
+                            <option value="Poli Umum & UGD">Poli Umum & UGD</option>
+                            <option value="Laboratorium & MCU">Laboratorium & MCU</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Label Badge Poli *</label>
+                        <input type="text" id="doc-poli-badge" required placeholder="Contoh: Poli Kandungan (Obgyn)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                </div>
+
+                <!-- Jadwal 1 -->
+                <div class="p-3.5 rounded-2xl bg-shanaya-50/70 border border-shanaya-100 space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-shanaya-700">Jadwal Praktik Utama (Sesi 1)</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Hari Praktik 1 *</label>
+                            <input type="text" id="doc-day-1" required placeholder="Contoh: Senin & Rabu"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Praktik 1 *</label>
+                            <input type="text" id="doc-time-1" required placeholder="Contoh: 09:00 - 14:00 WIB"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jadwal 2 -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Jadwal Praktik Tambahan (Sesi 2 - Opsional)</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Hari Praktik 2</label>
+                            <input type="text" id="doc-day-2" placeholder="Contoh: Jumat"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Praktik 2</label>
+                            <input type="text" id="doc-time-2" placeholder="Contoh: 13:00 - 17:00 WIB"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-shanaya-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Praktik *</label>
+                        <select id="doc-status-label" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-shanaya-500">
+                            <option value="Praktik Aktif">Praktik Aktif</option>
+                            <option value="Setiap Hari">Setiap Hari</option>
+                            <option value="Shift Sore/Malam">Shift Sore/Malam</option>
+                            <option value="Dengan Perjanjian">Dengan Perjanjian</option>
+                            <option value="Cuti Sementara">Cuti Sementara</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">URL Foto Profil Dokter</label>
+                        <input type="url" id="doc-photo-url" placeholder="https://..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-shanaya-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeDoctorFormModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                        Batal
+                    </button>
+                    <button type="submit" class="rollover-btn px-6 py-2.5 rounded-xl bg-shanaya-600 hover:bg-shanaya-700 text-white text-xs font-bold shadow-md">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Jadwal Dokter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC (SUPABASE + LOCAL FALLBACK + ADMIN) ==================== -->
+    <script>
+        /**
+         * KONFIGURASI DEFAULT & STATE APLIKASI
+         * Kompatibel penuh dengan Vercel Static Hosting & Supabase
+         */
+        const DEFAULT_ADMIN_PASSWORD = 'shanaya2026';
+        const STORAGE_KEY_BOOKINGS = 'shanaya_clinic_bookings_v1';
+        const STORAGE_KEY_DOCTORS = 'shanaya_clinic_doctors_v1';
+        const STORAGE_KEY_PROMOS = 'shanaya_clinic_promos_v1';
+        const STORAGE_KEY_CLINIC_INFO = 'shanaya_clinic_info_v1';
+        const STORAGE_KEY_SB_URL = 'shanaya_supabase_url';
+        const STORAGE_KEY_SB_KEY = 'shanaya_supabase_key';
+
+        // Anda juga dapat menanamkan URL & ANON KEY langsung di sini sebelum deploy ke Vercel:
+        const ENV_SUPABASE_URL = ''; 
+        const ENV_SUPABASE_ANON_KEY = '';
+
+        const DEFAULT_CLINIC_INFO_DATA = {
+            hero_badge: 'Layanan Kesehatan Terpadu Purwakarta • Buka Setiap Hari',
+            hero_title_prefix: 'Kesehatan Keluarga Anda Adalah',
+            hero_title_highlight: 'Prioritas Utama',
+            hero_title_suffix: 'Kami',
+            hero_subtitle: 'Klinik Utama Shanaya Purwakarta menghadirkan pelayanan dokter spesialis & umum yang ramah, fasilitas diagnostik modern, serta kemudahan pendaftaran pasien online tanpa antre lama.',
+            stat1_val: '15+',
+            stat1_lbl: 'Dokter Spesialis & Umum',
+            stat2_val: '24 Jam',
+            stat2_lbl: 'Layanan Gawat Darurat',
+            stat3_val: '4.9★',
+            stat3_lbl: 'Kepuasan Pasien',
+            clinic_title: 'Informasi Klinik',
+            clinic_subtitle: 'Klinik Utama Shanaya Purwakarta',
+            clinic_status: 'Buka',
+            clinic_address: 'Purwakarta, Jawa Barat (Akses Mudah & Parkir Luas)',
+            clinic_hours: 'Senin - Minggu: 08.00 - 21.00 WIB (UGD 24 Jam)',
+            clinic_contact: 'WhatsApp / Call Center: 0812-3456-7890 • Antrean Online Otomatis',
+            clinic_whatsapp: '6281234567890',
+            footer_tagline: 'Pelayanan Kesehatan Modern, Ramah & Profesional • Purwakarta, Jawa Barat'
+        };
+
+        const DEFAULT_PROMOS_DATA = [
+            {
+                id: 1,
+                title: 'Paket Medical Check Up (MCU) Sehat',
+                badge: 'HEMAT 30%',
+                description: 'Pemeriksaan fisik dokter umum, cek darah lengkap, gula darah puasa, kolesterol total, asam urat, serta konsultasi hasil.',
+                price_label: 'Rp 299.000',
+                original_price: 'Rp 430.000',
+                valid_until: 'Berlaku Setiap Hari',
+                poli_target: 'Laboratorium & MCU',
+                photo_url: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 2,
+                title: 'Paket USG Kehamilan 4D & Konsultasi Obgyn',
+                badge: 'FAVORIT IBU',
+                description: 'Pemeriksaan kehamilan menyeluruh bersama dr. Ratna Sari, Sp.OG sudah termasuk cetak foto USG 4D dan vitamin kehamilan.',
+                price_label: 'Rp 250.000',
+                original_price: 'Rp 350.000',
+                valid_until: 'Selasa, Kamis & Sabtu',
+                poli_target: 'Poli Kandungan & Anak',
+                photo_url: 'https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 3,
+                title: 'Promo Scaling & Pembersihan Karang Gigi',
+                badge: 'SENYUM SEHAT',
+                description: 'Pembersihan karang gigi rahang atas & bawah menggunakan alat ultrasonik modern serta poles gigi oleh dokter gigi berpengalaman.',
+                price_label: 'Rp 199.000',
+                original_price: 'Rp 300.000',
+                valid_until: 'Senin - Sabtu',
+                poli_target: 'Poli Gigi & Estetika',
+                photo_url: 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        const DEFAULT_DOCTORS_DATA = [
+            {
+                id: 1,
+                name: 'dr. Hendra Wijaya, Sp.PD',
+                specialty: 'Konsultan Penyakit Dalam & Metabolik',
+                poli_category: 'Poli Spesialis Penyakit Dalam',
+                poli_badge: 'Poli Spesialis Penyakit Dalam',
+                day_1: 'Senin & Rabu',
+                time_1: '09:00 - 14:00 WIB',
+                day_2: 'Jumat',
+                time_2: '13:00 - 17:00 WIB',
+                status_label: 'Praktik Aktif',
+                photo_url: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 2,
+                name: 'dr. Ratna Sari, Sp.OG',
+                specialty: 'Spesialis Kebidanan, Kandungan & USG 4D',
+                poli_category: 'Poli Kandungan & Anak',
+                poli_badge: 'Poli Kandungan (Obgyn)',
+                day_1: 'Selasa & Kamis',
+                time_1: '10:00 - 15:00 WIB',
+                day_2: 'Sabtu',
+                time_2: '09:00 - 14:00 WIB',
+                status_label: 'Praktik Aktif',
+                photo_url: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 3,
+                name: 'dr. Dimas Prakoso, Sp.A',
+                specialty: 'Spesialis Kesehatan Anak & Imunisasi',
+                poli_category: 'Poli Kandungan & Anak',
+                poli_badge: 'Poli Spesialis Anak',
+                day_1: 'Senin & Kamis',
+                time_1: '15:00 - 19:00 WIB',
+                day_2: 'Sabtu',
+                time_2: '10:00 - 14:00 WIB',
+                status_label: 'Praktik Aktif',
+                photo_url: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 4,
+                name: 'drg. Nabila Putri',
+                specialty: 'Dokter Gigi Umum & Estetika Konservasi',
+                poli_category: 'Poli Gigi & Estetika',
+                poli_badge: 'Poli Gigi & Estetika',
+                day_1: 'Senin - Jumat',
+                time_1: '13:00 - 20:00 WIB',
+                day_2: 'Sabtu',
+                time_2: '09:00 - 15:00 WIB',
+                status_label: 'Praktik Aktif',
+                photo_url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 5,
+                name: 'dr. Rizky Pratama',
+                specialty: 'Koordinator Pelayanan Medis Umum',
+                poli_category: 'Poli Umum & UGD',
+                poli_badge: 'Poli Umum & UGD',
+                day_1: 'Senin - Sabtu',
+                time_1: '08:00 - 15:00 WIB',
+                day_2: 'Minggu',
+                time_2: '09:00 - 14:00 WIB',
+                status_label: 'Setiap Hari',
+                photo_url: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 6,
+                name: 'dr. Anisa Rahmawati',
+                specialty: 'Dokter Umum & Pemeriksaan MCU',
+                poli_category: 'Poli Umum & UGD',
+                poli_badge: 'Poli Umum & MCU',
+                day_1: 'Senin - Sabtu',
+                time_1: '15:00 - 21:00 WIB',
+                day_2: 'Minggu',
+                time_2: '14:00 - 20:00 WIB',
+                status_label: 'Shift Sore/Malam',
+                photo_url: 'https://images.unsplash.com/photo-1651008376811-b90baee60c1f?auto=format&fit=crop&w=250&q=80'
+            }
+        ];
+
+        let supabaseClient = null;
+        let allBookings = [];
+        let allDoctors = [];
+        let allPromos = [];
+        let clinicInfoData = { ...DEFAULT_CLINIC_INFO_DATA };
+        let currentDoctorFilter = 'ALL';
+        let lastCreatedCode = '';
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Set tanggal minimal booking hari ini
+            const dateInput = document.getElementById('booking_date');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.min = today;
+                dateInput.value = today;
+            }
+
+            initSupabaseConnection();
+            seedInitialDemoData();
+            await loadClinicInfoData();
+            await loadDoctorsData();
+            await loadPromosData();
+        });
+
+        /**
+         * Inisialisasi Koneksi Supabase (jika kredensial tersedia)
+         */
+        function initSupabaseConnection() {
+            const url = localStorage.getItem(STORAGE_KEY_SB_URL) || ENV_SUPABASE_URL;
+            const key = localStorage.getItem(STORAGE_KEY_SB_KEY) || ENV_SUPABASE_ANON_KEY;
+
+            const statusBadge = document.getElementById('db-status-badge');
+            const adminSourceTag = document.getElementById('admin-source-tag');
+
+            if (url && key && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(url, key);
+                    if (statusBadge) {
+                        statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Terhubung Supabase Cloud';
+                    }
+                    if (adminSourceTag) {
+                        adminSourceTag.textContent = 'Supabase Cloud Active';
+                        adminSourceTag.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+                    }
+                } catch (err) {
+                    console.error('Gagal inisialisasi Supabase:', err);
+                    supabaseClient = null;
+                }
+            } else {
+                supabaseClient = null;
+                if (statusBadge) {
+                    statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-300"></span> Siap (Mode Lokal / Cloud)';
+                }
+                if (adminSourceTag) {
+                    adminSourceTag.textContent = 'Local Storage Mode';
+                    adminSourceTag.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-shanaya-100 text-shanaya-700';
+                }
+            }
+        }
+
+        /**
+         * Data contoh awal agar dashboard admin langsung terlihat informatif saat pertama dibuka
+         */
+        function seedInitialDemoData() {
+            const existing = localStorage.getItem(STORAGE_KEY_BOOKINGS);
+            if (!existing) {
+                const today = new Date().toISOString().split('T')[0];
+                const sampleData = [
+                    {
+                        id: 101,
+                        booking_code: 'SHN-4821',
+                        patient_name: 'Siti Aminah',
+                        patient_phone: '081299887766',
+                        clinic_service: 'Poli Kandungan & Anak',
+                        doctor_name: 'dr. Ratna Sari, Sp.OG',
+                        booking_date: today,
+                        booking_time: 'Pagi (08:00 - 12:00 WIB)',
+                        complaint: 'Kontrol kehamilan rutin & USG',
+                        status: 'Terkonfirmasi',
+                        created_at: new Date().toISOString()
+                    },
+                    {
+                        id: 102,
+                        booking_code: 'SHN-5190',
+                        patient_name: 'Ahmad Fauzi',
+                        patient_phone: '085711223344',
+                        clinic_service: 'Poli Spesialis Penyakit Dalam',
+                        doctor_name: 'dr. Hendra Wijaya, Sp.PD',
+                        booking_date: today,
+                        booking_time: 'Siang (13:00 - 16:00 WIB)',
+                        complaint: 'Cek tekanan darah dan gula darah',
+                        status: 'Menunggu',
+                        created_at: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(sampleData));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEY_DOCTORS)) {
+                localStorage.setItem(STORAGE_KEY_DOCTORS, JSON.stringify(DEFAULT_DOCTORS_DATA));
+            }
+            if (!localStorage.getItem(STORAGE_KEY_PROMOS)) {
+                localStorage.setItem(STORAGE_KEY_PROMOS, JSON.stringify(DEFAULT_PROMOS_DATA));
+            }
+            if (!localStorage.getItem(STORAGE_KEY_CLINIC_INFO)) {
+                localStorage.setItem(STORAGE_KEY_CLINIC_INFO, JSON.stringify(DEFAULT_CLINIC_INFO_DATA));
+            }
+        }
+
+        /**
+         * ==================== MANAJEMEN HEADER & INFORMASI KLINIK ====================
+         */
+        async function loadClinicInfoData() {
+            try {
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from('clinic_settings')
+                        .select('*')
+                        .eq('id', 1)
+                        .maybeSingle();
+                    if (!error && data) {
+                        clinicInfoData = { ...DEFAULT_CLINIC_INFO_DATA, ...data };
+                    } else {
+                        clinicInfoData = JSON.parse(localStorage.getItem(STORAGE_KEY_CLINIC_INFO) || JSON.stringify(DEFAULT_CLINIC_INFO_DATA));
+                    }
+                } else {
+                    clinicInfoData = JSON.parse(localStorage.getItem(STORAGE_KEY_CLINIC_INFO) || JSON.stringify(DEFAULT_CLINIC_INFO_DATA));
+                }
+            } catch (err) {
+                clinicInfoData = JSON.parse(localStorage.getItem(STORAGE_KEY_CLINIC_INFO) || JSON.stringify(DEFAULT_CLINIC_INFO_DATA));
+            }
+
+            applyClinicInfoToPublicUI();
+            populateAdminClinicInfoForm();
+        }
+
+        function applyClinicInfoToPublicUI() {
+            const d = clinicInfoData;
+            const badgeEl = document.getElementById('hero-badge-display');
+            const titleEl = document.getElementById('hero-title-display');
+            const subEl = document.getElementById('hero-subtitle-display');
+
+            if (badgeEl) badgeEl.textContent = d.hero_badge;
+            if (titleEl) {
+                titleEl.innerHTML = `${d.hero_title_prefix} <span class="text-transparent bg-clip-text bg-gradient-to-r from-shanaya-600 via-shanaya-500 to-sky-400">${d.hero_title_highlight}</span> ${d.hero_title_suffix || ''}`;
+            }
+            if (subEl) subEl.textContent = d.hero_subtitle;
+
+            if (document.getElementById('hero-stat1-val-display')) document.getElementById('hero-stat1-val-display').textContent = d.stat1_val;
+            if (document.getElementById('hero-stat1-lbl-display')) document.getElementById('hero-stat1-lbl-display').textContent = d.stat1_lbl;
+            if (document.getElementById('hero-stat2-val-display')) document.getElementById('hero-stat2-val-display').textContent = d.stat2_val;
+            if (document.getElementById('hero-stat2-lbl-display')) document.getElementById('hero-stat2-lbl-display').textContent = d.stat2_lbl;
+            if (document.getElementById('hero-stat3-val-display')) document.getElementById('hero-stat3-val-display').textContent = d.stat3_val;
+            if (document.getElementById('hero-stat3-lbl-display')) document.getElementById('hero-stat3-lbl-display').textContent = d.stat3_lbl;
+
+            if (document.getElementById('clinic-card-title-display')) document.getElementById('clinic-card-title-display').textContent = d.clinic_title;
+            if (document.getElementById('clinic-card-subtitle-display')) document.getElementById('clinic-card-subtitle-display').textContent = d.clinic_subtitle;
+            if (document.getElementById('clinic-address-display')) document.getElementById('clinic-address-display').textContent = d.clinic_address;
+            if (document.getElementById('clinic-hours-display')) document.getElementById('clinic-hours-display').textContent = d.clinic_hours;
+            if (document.getElementById('clinic-contact-display')) document.getElementById('clinic-contact-display').textContent = d.clinic_contact;
+            if (document.getElementById('footer-tagline-display')) document.getElementById('footer-tagline-display').textContent = d.footer_tagline;
+
+            const statusBadge = document.getElementById('clinic-status-badge-display');
+            if (statusBadge) {
+                statusBadge.textContent = d.clinic_status;
+                if (d.clinic_status === 'Tutup Sementara') {
+                    statusBadge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold';
+                } else {
+                    statusBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold';
+                }
+            }
+        }
+
+        function populateAdminClinicInfoForm() {
+            const d = clinicInfoData;
+            if (!document.getElementById('cfg-hero-badge')) return;
+            document.getElementById('cfg-hero-badge').value = d.hero_badge;
+            document.getElementById('cfg-hero-title-prefix').value = d.hero_title_prefix;
+            document.getElementById('cfg-hero-title-highlight').value = d.hero_title_highlight;
+            document.getElementById('cfg-hero-title-suffix').value = d.hero_title_suffix || '';
+            document.getElementById('cfg-hero-subtitle').value = d.hero_subtitle;
+            document.getElementById('cfg-stat1-val').value = d.stat1_val;
+            document.getElementById('cfg-stat1-lbl').value = d.stat1_lbl;
+            document.getElementById('cfg-stat2-val').value = d.stat2_val;
+            document.getElementById('cfg-stat2-lbl').value = d.stat2_lbl;
+            document.getElementById('cfg-stat3-val').value = d.stat3_val;
+            document.getElementById('cfg-stat3-lbl').value = d.stat3_lbl;
+            document.getElementById('cfg-clinic-title').value = d.clinic_title;
+            document.getElementById('cfg-clinic-subtitle').value = d.clinic_subtitle;
+            document.getElementById('cfg-clinic-status').value = d.clinic_status;
+            document.getElementById('cfg-clinic-address').value = d.clinic_address;
+            document.getElementById('cfg-clinic-hours').value = d.clinic_hours;
+            document.getElementById('cfg-clinic-contact').value = d.clinic_contact;
+            document.getElementById('cfg-clinic-whatsapp').value = d.clinic_whatsapp || '6281234567890';
+            document.getElementById('cfg-footer-tagline').value = d.footer_tagline;
+        }
+
+        async function handleSaveClinicInfo(e) {
+            e.preventDefault();
+            const updatedInfo = {
+                id: 1,
+                hero_badge: document.getElementById('cfg-hero-badge').value.trim(),
+                hero_title_prefix: document.getElementById('cfg-hero-title-prefix').value.trim(),
+                hero_title_highlight: document.getElementById('cfg-hero-title-highlight').value.trim(),
+                hero_title_suffix: document.getElementById('cfg-hero-title-suffix').value.trim(),
+                hero_subtitle: document.getElementById('cfg-hero-subtitle').value.trim(),
+                stat1_val: document.getElementById('cfg-stat1-val').value.trim(),
+                stat1_lbl: document.getElementById('cfg-stat1-lbl').value.trim(),
+                stat2_val: document.getElementById('cfg-stat2-val').value.trim(),
+                stat2_lbl: document.getElementById('cfg-stat2-lbl').value.trim(),
+                stat3_val: document.getElementById('cfg-stat3-val').value.trim(),
+                stat3_lbl: document.getElementById('cfg-stat3-lbl').value.trim(),
+                clinic_title: document.getElementById('cfg-clinic-title').value.trim(),
+                clinic_subtitle: document.getElementById('cfg-clinic-subtitle').value.trim(),
+                clinic_status: document.getElementById('cfg-clinic-status').value,
+                clinic_address: document.getElementById('cfg-clinic-address').value.trim(),
+                clinic_hours: document.getElementById('cfg-clinic-hours').value.trim(),
+                clinic_contact: document.getElementById('cfg-clinic-contact').value.trim(),
+                clinic_whatsapp: normalizeWhatsAppNumber(document.getElementById('cfg-clinic-whatsapp').value.trim()),
+                footer_tagline: document.getElementById('cfg-footer-tagline').value.trim(),
+                updated_at: new Date().toISOString()
+            };
+
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from('clinic_settings')
+                        .upsert([updatedInfo], { onConflict: 'id' });
+                    if (error) throw error;
+                }
+
+                clinicInfoData = updatedInfo;
+                localStorage.setItem(STORAGE_KEY_CLINIC_INFO, JSON.stringify(updatedInfo));
+                applyClinicInfoToPublicUI();
+                showToast('Header & Informasi Klinik berhasil diperbarui!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan pengaturan klinik: ' + err.message, 'error');
+            }
+        }
+
+        async function resetDefaultClinicInfo() {
+            clinicInfoData = { ...DEFAULT_CLINIC_INFO_DATA };
+            localStorage.setItem(STORAGE_KEY_CLINIC_INFO, JSON.stringify(DEFAULT_CLINIC_INFO_DATA));
+            applyClinicInfoToPublicUI();
+            populateAdminClinicInfoForm();
+            showToast('Header & Informasi Klinik dikembalikan ke pengaturan awal.', 'info');
+        }
+
+        /**
+         * ==================== MANAJEMEN DATA PROMO & PAKET KESEHATAN ====================
+         */
+        async function loadPromosData() {
+            try {
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from('promos')
+                        .select('*')
+                        .order('id', { ascending: true });
+                    if (!error && data && data.length > 0) {
+                        allPromos = data;
+                    } else {
+                        allPromos = JSON.parse(localStorage.getItem(STORAGE_KEY_PROMOS) || JSON.stringify(DEFAULT_PROMOS_DATA));
+                    }
+                } else {
+                    allPromos = JSON.parse(localStorage.getItem(STORAGE_KEY_PROMOS) || JSON.stringify(DEFAULT_PROMOS_DATA));
+                }
+            } catch (err) {
+                allPromos = JSON.parse(localStorage.getItem(STORAGE_KEY_PROMOS) || JSON.stringify(DEFAULT_PROMOS_DATA));
+            }
+
+            renderPublicPromos();
+            renderAdminPromosTable();
+        }
+
+        function renderPublicPromos() {
+            const grid = document.getElementById('promos-grid');
+            if (!grid) return;
+
+            if (allPromos.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm bg-shanaya-50/50 rounded-3xl border border-shanaya-100">Belum ada promo aktif saat ini.</div>`;
+                return;
+            }
+
+            grid.innerHTML = allPromos.map(promo => {
+                const fallbackImg = `https://placehold.co/800x450/008fd5/ffffff?text=${encodeURIComponent(promo.title)}`;
+                const photoSrc = promo.photo_url || fallbackImg;
+                return `
+                <div class="rollover-card bg-white rounded-3xl border border-shanaya-100 shadow-soft overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-52 w-full bg-shanaya-50 overflow-hidden">
+                            <img src="${photoSrc}"
+                                 onerror="this.onerror=null;this.src='${fallbackImg}';"
+                                 alt="${promo.title}"
+                                 class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                            <div class="absolute top-3.5 left-3.5">
+                                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-md tracking-wide uppercase">
+                                    ${promo.badge}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-[11px] font-semibold text-shanaya-600 mb-1.5 flex items-center gap-1.5">
+                                <i class="fa-regular fa-clock"></i>
+                                <span>${promo.valid_until}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-slate-900 leading-snug">${promo.title}</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mt-2.5">${promo.description}</p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            ${promo.original_price ? `<span class="block text-xs text-slate-400 line-through">${promo.original_price}</span>` : ''}
+                            <span class="font-display font-extrabold text-xl text-shanaya-600">${promo.price_label}</span>
+                        </div>
+                        <button onclick="claimPromoForBooking('${promo.poli_target}', '${promo.title.replace(/'/g, "\\'")}')"
+                            class="rollover-btn px-4 py-2.5 rounded-xl bg-gradient-to-r from-shanaya-500 to-sky-400 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                            <span>Ambil Promo</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function claimPromoForBooking(poliTarget, promoTitle) {
+            const serviceSelect = document.getElementById('clinic_service');
+            const complaintInput = document.getElementById('complaint');
+            if (serviceSelect) serviceSelect.value = poliTarget;
+            if (complaintInput) complaintInput.value = `Klaim Promo: ${promoTitle}`;
+            document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+            showToast(`Promo "${promoTitle}" dipilih! Silakan lengkapi data diri Anda.`, 'info');
+        }
+
+        /**
+         * ==================== MANAJEMEN DATA JADWAL DOKTER ====================
+         */
+        async function loadDoctorsData() {
+            try {
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from('doctors')
+                        .select('*')
+                        .order('id', { ascending: true });
+                    if (!error && data && data.length > 0) {
+                        allDoctors = data;
+                    } else {
+                        allDoctors = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCTORS) || JSON.stringify(DEFAULT_DOCTORS_DATA));
+                    }
+                } else {
+                    allDoctors = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCTORS) || JSON.stringify(DEFAULT_DOCTORS_DATA));
+                }
+            } catch (err) {
+                allDoctors = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCTORS) || JSON.stringify(DEFAULT_DOCTORS_DATA));
+            }
+
+            renderPublicDoctors();
+            syncBookingDoctorDropdown();
+            renderAdminDoctorsTable();
+        }
+
+        function renderPublicDoctors() {
+            const grid = document.getElementById('doctors-grid');
+            if (!grid) return;
+
+            const filtered = allDoctors.filter(doc => 
+                currentDoctorFilter === 'ALL' || doc.poli_category === currentDoctorFilter
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm bg-white rounded-3xl border border-shanaya-100">Belum ada jadwal dokter untuk poliklinik ini.</div>`;
+            } else {
+                grid.innerHTML = filtered.map(doc => {
+                    const isCuti = doc.status_label === 'Cuti Sementara';
+                    const badgeStatusClass = isCuti 
+                        ? 'bg-rose-50 text-rose-700 border-rose-200' 
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    const dotColor = isCuti ? 'bg-rose-500' : 'bg-emerald-500';
+                    const fallbackText = encodeURIComponent(doc.name.split(',')[0]);
+                    const photoSrc = doc.photo_url || `https://placehold.co/200x200/008fd5/ffffff?text=${fallbackText}`;
+
+                    return `
+                    <div class="doctor-card rollover-card bg-white border border-shanaya-100 rounded-3xl p-6 shadow-soft flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-shanaya-200 shadow-sm bg-shanaya-50 flex-shrink-0">
+                                    <img src="${photoSrc}" 
+                                         onerror="this.onerror=null;this.src='https://placehold.co/200x200/008fd5/ffffff?text=${fallbackText}';" 
+                                         alt="${doc.name}" 
+                                         class="w-full h-full object-cover object-top">
+                                </div>
+                                <span class="px-3 py-1 rounded-full ${badgeStatusClass} border text-[11px] font-bold flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span> ${doc.status_label}
+                                </span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-shanaya-50 text-shanaya-700 text-[11px] font-bold">${doc.poli_badge}</span>
+                            <h4 class="font-display font-bold text-lg text-slate-900 mt-2">${doc.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${doc.specialty}</p>
+                            
+                            <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                                <div class="flex justify-between text-slate-700">
+                                    <span class="font-semibold"><i class="fa-regular fa-calendar text-shanaya-500 mr-1.5"></i>${doc.day_1}</span>
+                                    <span class="font-bold text-shanaya-700">${doc.time_1}</span>
+                                </div>
+                                ${doc.day_2 ? `
+                                <div class="flex justify-between text-slate-700">
+                                    <span class="font-semibold"><i class="fa-regular fa-calendar text-shanaya-500 mr-1.5"></i>${doc.day_2}</span>
+                                    <span class="font-bold text-shanaya-700">${doc.time_2 || '-'}</span>
+                                </div>` : ''}
+                            </div>
+                        </div>
+                        <button onclick="selectDoctorForBooking('${doc.poli_category}', '${doc.name.replace(/'/g, "\\'")}')" 
+                            ${isCuti ? 'disabled' : ''}
+                            class="rollover-btn mt-6 w-full py-3 rounded-xl ${isCuti ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-shanaya-50 hover:bg-shanaya-500 text-shanaya-700 hover:text-white border border-shanaya-200 hover:border-transparent'} text-xs font-bold transition-colors">
+                            <i class="fa-solid fa-calendar-check mr-1.5"></i>${isCuti ? 'Sedang Cuti' : 'Booking ' + doc.name.split(',')[0]}
+                        </button>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function filterDoctors(category, btnEl) {
+            currentDoctorFilter = category;
+            document.querySelectorAll('.doc-filter-btn').forEach(btn => {
+                btn.className = 'doc-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-shanaya-200 hover:bg-shanaya-50 transition-all';
+            });
+            if (btnEl) {
+                btnEl.className = 'doc-filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-shanaya-500 text-white shadow-sm transition-all';
+            }
+            renderPublicDoctors();
+        }
+
+        function syncBookingDoctorDropdown() {
+            const select = document.getElementById('doctor_name');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = `<option value="Dokter Jaga / Sesuai Jadwal">Dokter Jaga / Sesuai Jadwal</option>` +
+                allDoctors
+                    .filter(d => d.status_label !== 'Cuti Sementara')
+                    .map(d => `<option value="${d.name}">${d.name} (${d.poli_badge})</option>`)
+                    .join('');
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function selectServiceForBooking(serviceName) {
+            const serviceSelect = document.getElementById('clinic_service');
+            if (serviceSelect) serviceSelect.value = serviceName;
+            document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+            showToast(`Poliklinik "${serviceName}" dipilih.`, 'info');
+        }
+
+        function selectDoctorForBooking(serviceName, doctorName) {
+            const serviceSelect = document.getElementById('clinic_service');
+            const doctorSelect = document.getElementById('doctor_name');
+            if (serviceSelect) serviceSelect.value = serviceName;
+            if (doctorSelect) doctorSelect.value = doctorName;
+            document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+            showToast(`Jadwal ${doctorName} dipilih. Silakan lengkapi formulir.`, 'info');
+        }
+
+        function normalizeWhatsAppNumber(rawPhone) {
+            let digits = (rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '6281234567890';
+            if (digits.startsWith('0')) {
+                digits = '62' + digits.slice(1);
+            } else if (digits.startsWith('8')) {
+                digits = '62' + digits;
+            }
+            return digits;
+        }
+
+        function buildWhatsAppBookingUrl(payload) {
+            const targetPhone = normalizeWhatsAppNumber(clinicInfoData.clinic_whatsapp || '6281234567890');
+            const messageLines = [
+                `Halo Admin *Klinik Utama Shanaya Purwakarta*, saya ingin melakukan konfirmasi reservasi pasien:`,
+                ``,
+                `*Kode Antrean:* ${payload.booking_code}`,
+                `*Nama Pasien:* ${payload.patient_name}`,
+                `*No. WhatsApp:* ${payload.patient_phone}`,
+                `*Poliklinik:* ${payload.clinic_service}`,
+                `*Dokter Tujuan:* ${payload.doctor_name}`,
+                `*Tanggal Kunjungan:* ${payload.booking_date}`,
+                `*Sesi Jam:* ${payload.booking_time}`,
+                `*Keluhan / Catatan:* ${payload.complaint || '-'}`,
+                ``,
+                `Terima kasih.`
+            ];
+            return `https://wa.me/${targetPhone}?text=${encodeURIComponent(messageLines.join('\n'))}`;
+        }
+
+        async function handleBookingSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submit-booking-btn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses & Mengarahkan ke WhatsApp...</span>';
+            }
+
+            const bookingCode = 'SHN-' + Math.floor(1000 + Math.random() * 9000);
+            const payload = {
+                booking_code: bookingCode,
+                patient_name: document.getElementById('patient_name').value.trim(),
+                patient_phone: document.getElementById('patient_phone').value.trim(),
+                clinic_service: document.getElementById('clinic_service').value,
+                doctor_name: document.getElementById('doctor_name').value,
+                booking_date: document.getElementById('booking_date').value,
+                booking_time: document.getElementById('booking_time').value,
+                complaint: document.getElementById('complaint').value.trim(),
+                status: 'Menunggu',
+                created_at: new Date().toISOString()
+            };
+
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient.from('bookings').insert([payload]);
+                    if (error) throw error;
+                } else {
+                    const current = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '[]');
+                    current.unshift({ id: Date.now(), ...payload });
+                    localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(current));
+                }
+
+                const waUrl = buildWhatsAppBookingUrl(payload);
+
+                lastCreatedCode = bookingCode;
+                document.getElementById('receipt-code').textContent = bookingCode;
+                document.getElementById('receipt-name').textContent = payload.patient_name;
+                document.getElementById('receipt-service').textContent = `${payload.clinic_service} (${payload.doctor_name})`;
+                document.getElementById('receipt-schedule').textContent = `${payload.booking_date} • ${payload.booking_time}`;
+                const receiptWaLink = document.getElementById('receipt-wa-link');
+                if (receiptWaLink) receiptWaLink.href = waUrl;
+                document.getElementById('booking-receipt').classList.remove('hidden');
+
+                document.getElementById('patient-booking-form').reset();
+                const dateInput = document.getElementById('booking_date');
+                if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+
+                showToast(`Booking berhasil! Membuka WhatsApp dengan kode ${bookingCode}...`, 'success');
+                window.open(waUrl, '_blank', 'noopener,noreferrer');
+            } catch (err) {
+                console.error('Error booking:', err);
+                showToast('Gagal menyimpan booking: ' + err.message, 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Kirim Reservasi Pasien</span>';
+                }
+            }
+        }
+
+        function copyBookingCode() {
+            if (!lastCreatedCode) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = lastCreatedCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Kode ${lastCreatedCode} berhasil disalin!`, 'success');
+        }
+
+        /**
+         * CEK STATUS BOOKING OLEH PASIEN
+         */
+        async function checkPatientBooking() {
+            const query = document.getElementById('search-booking-input').value.trim().toLowerCase();
+            const resultBox = document.getElementById('search-booking-result');
+
+            if (!query) {
+                showToast('Masukkan Kode Booking atau Nomor WhatsApp terlebih dahulu.', 'info');
+                return;
+            }
+
+            let list = [];
+            if (supabaseClient) {
+                const { data, error } = await supabaseClient
+                    .from('bookings')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                if (!error && data) list = data;
+            } else {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '[]');
+            }
+
+            const matches = list.filter(item => 
+                item.booking_code.toLowerCase().includes(query) || 
+                item.patient_phone.toLowerCase().includes(query)
+            );
+
+            resultBox.classList.remove('hidden');
+            if (matches.length === 0) {
+                resultBox.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm text-center">
+                        Data reservasi tidak ditemukan untuk pencarian "<strong>${query}</strong>".
+                    </div>`;
+                return;
+            }
+
+            resultBox.innerHTML = matches.map(b => `
+                <div class="p-5 rounded-2xl bg-shanaya-50 border border-shanaya-200 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold text-shanaya-600">${b.booking_code}</span>
+                        <h4 class="font-bold text-slate-900 text-base">${b.patient_name}</h4>
+                        <p class="text-xs text-slate-600">${b.clinic_service} • ${b.doctor_name}</p>
+                        <p class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${b.booking_date} (${b.booking_time})</p>
+                    </div>
+                    <div>
+                        ${getStatusBadgeHTML(b.status)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusBadgeHTML(status) {
+            const styles = {
+                'Menunggu': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Terkonfirmasi': 'bg-sky-100 text-sky-800 border-sky-200',
+                'Selesai': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Dibatalkan': 'bg-rose-100 text-rose-800 border-rose-200'
+            };
+            const cls = styles[status] || 'bg-slate-100 text-slate-700';
+            return `<span class="px-3 py-1 rounded-full text-xs font-bold border ${cls}">${status}</span>`;
+        }
+
+        /**
+         * ==================== PORTAL ADMIN & AUTENTIKASI ====================
+         */
+        function openAdminModal() {
+            const modal = document.getElementById('admin-login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('admin-password-input').focus();
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('admin-password-input');
+            const icon = document.getElementById('eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('admin-password-input').value;
+
+            if (password === DEFAULT_ADMIN_PASSWORD) {
+                closeAdminModal();
+                document.getElementById('admin-password-input').value = '';
+                document.getElementById('public-view').classList.add('hidden');
+                document.getElementById('admin-dashboard-view').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('Selamat datang di Dashboard Admin Klinik Shanaya!', 'success');
+                refreshAllAdminData();
+            } else {
+                showToast('Password Admin salah! Silakan coba lagi.', 'error');
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            const tabBookings = document.getElementById('admin-tab-bookings');
+            const tabDoctors = document.getElementById('admin-tab-doctors');
+            const tabPromos = document.getElementById('admin-tab-promos');
+            const tabClinicInfo = document.getElementById('admin-tab-clinic-info');
+            const btnBookings = document.getElementById('tab-btn-bookings');
+            const btnDoctors = document.getElementById('tab-btn-doctors');
+            const btnPromos = document.getElementById('tab-btn-promos');
+            const btnClinicInfo = document.getElementById('tab-btn-clinic-info');
+
+            const activeCls = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-shanaya-600 text-white shadow-sm transition-all flex items-center gap-2';
+            const inactiveCls = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2';
+
+            tabBookings.classList.add('hidden');
+            tabDoctors.classList.add('hidden');
+            tabPromos.classList.add('hidden');
+            tabClinicInfo.classList.add('hidden');
+            btnBookings.className = inactiveCls;
+            btnDoctors.className = inactiveCls;
+            btnPromos.className = inactiveCls;
+            btnClinicInfo.className = inactiveCls;
+
+            if (tabName === 'bookings') {
+                tabBookings.classList.remove('hidden');
+                btnBookings.className = activeCls;
+            } else if (tabName === 'doctors') {
+                tabDoctors.classList.remove('hidden');
+                btnDoctors.className = activeCls;
+                renderAdminDoctorsTable();
+            } else if (tabName === 'promos') {
+                tabPromos.classList.remove('hidden');
+                btnPromos.className = activeCls;
+                renderAdminPromosTable();
+            } else if (tabName === 'clinic-info') {
+                tabClinicInfo.classList.remove('hidden');
+                btnClinicInfo.className = activeCls;
+                populateAdminClinicInfoForm();
+            }
+        }
+
+        async function refreshAllAdminData() {
+            await loadAdminBookings();
+            await loadDoctorsData();
+            await loadPromosData();
+            await loadClinicInfoData();
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-dashboard-view').classList.add('hidden');
+            document.getElementById('public-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Anda telah keluar dari mode Admin.', 'info');
+        }
+
+        /**
+         * ==================== ADMIN CRUD DATA BOOKING PASIEN ====================
+         */
+        async function loadAdminBookings() {
+            try {
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from('bookings')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+                    if (error) throw error;
+                    allBookings = data || [];
+                } else {
+                    allBookings = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '[]');
+                }
+            } catch (err) {
+                console.error('Gagal memuat booking:', err);
+                allBookings = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '[]');
+            }
+
+            updateAdminStats();
+            renderAdminTable();
+        }
+
+        function updateAdminStats() {
+            document.getElementById('stat-total').textContent = allBookings.length;
+            document.getElementById('stat-pending').textContent = allBookings.filter(b => b.status === 'Menunggu').length;
+            document.getElementById('stat-confirmed').textContent = allBookings.filter(b => b.status === 'Terkonfirmasi').length;
+            document.getElementById('stat-completed').textContent = allBookings.filter(b => b.status === 'Selesai').length;
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-bookings-tbody');
+            if (!tbody) return;
+
+            const statusFilter = document.getElementById('filter-status')?.value || 'ALL';
+            const searchKeyword = (document.getElementById('admin-search')?.value || '').trim().toLowerCase();
+
+            const filtered = allBookings.filter(item => {
+                const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+                const matchSearch = !searchKeyword ||
+                    (item.patient_name && item.patient_name.toLowerCase().includes(searchKeyword)) ||
+                    (item.booking_code && item.booking_code.toLowerCase().includes(searchKeyword)) ||
+                    (item.patient_phone && item.patient_phone.toLowerCase().includes(searchKeyword));
+                return matchStatus && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Tidak ada data booking pasien yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(b => `
+                <tr class="hover:bg-shanaya-50/50 transition-colors">
+                    <td class="py-4 px-5 font-display font-extrabold text-shanaya-600 whitespace-nowrap">${b.booking_code}</td>
+                    <td class="py-4 px-5">
+                        <div class="font-bold text-slate-900">${b.patient_name}</div>
+                        <div class="text-xs text-slate-500"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>${b.patient_phone}</div>
+                    </td>
+                    <td class="py-4 px-5">
+                        <div class="font-semibold text-slate-800">${b.clinic_service}</div>
+                        <div class="text-xs text-shanaya-600 font-medium">${b.doctor_name}</div>
+                        ${b.complaint ? `<div class="text-[11px] text-slate-500 italic mt-0.5">"${b.complaint}"</div>` : ''}
+                    </td>
+                    <td class="py-4 px-5 whitespace-nowrap">
+                        <div class="font-bold text-slate-800">${b.booking_date}</div>
+                        <div class="text-xs text-slate-500">${b.booking_time}</div>
+                    </td>
+                    <td class="py-4 px-5 whitespace-nowrap">
+                        ${getStatusBadgeHTML(b.status)}
+                    </td>
+                    <td class="py-4 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-2">
+                            <select onchange="updateBookingStatus('${b.booking_code}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white outline-none">
+                                <option value="Menunggu" ${b.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                                <option value="Terkonfirmasi" ${b.status === 'Terkonfirmasi' ? 'selected' : ''}>Terkonfirmasi</option>
+                                <option value="Selesai" ${b.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                                <option value="Dibatalkan" ${b.status === 'Dibatalkan' ? 'selected' : ''}>Dibatalkan</option>
+                            </select>
+                            <button onclick="deleteBooking('${b.booking_code}')" title="Hapus Data" class="p-2 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateBookingStatus(bookingCode, newStatus) {
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from('bookings')
+                        .update({ status: newStatus })
+                        .eq('booking_code', bookingCode);
+                    if (error) throw error;
+                } else {
+                    const current = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '[]');
+                    const idx = current.findIndex(b => b.booking_code === bookingCode);
+                    if (idx !== -1) {
+                        current[idx].status = newStatus;
+                        localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(current));
+                    }
+                }
+                await loadAdminBookings();
+                showToast(`Status ${bookingCode} diperbarui menjadi "${newStatus}".`, 'success');
+            } catch (err) {
+                showToast('Gagal memperbarui status: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteBooking(bookingCode) {
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from('bookings')
+                        .delete()
+                        .eq('booking_code', bookingCode);
+                    if (error) throw error;
+                } else {
+                    const current = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '[]');
+                    const updated = current.filter(b => b.booking_code !== bookingCode);
+                    localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(updated));
+                }
+                await loadAdminBookings();
+                showToast(`Reservasi ${bookingCode} telah dihapus.`, 'info');
+            } catch (err) {
+                showToast('Gagal menghapus data: ' + err.message, 'error');
+            }
+        }
+
+        /**
+         * ==================== ADMIN CRUD JADWAL DOKTER ====================
+         */
+        function renderAdminDoctorsTable() {
+            const tbody = document.getElementById('admin-doctors-tbody');
+            if (!tbody) return;
+
+            if (allDoctors.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada data dokter. Klik tombol "Tambah Dokter / Jadwal".</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allDoctors.map(doc => {
+                const fallbackText = encodeURIComponent(doc.name.split(',')[0]);
+                const photoSrc = doc.photo_url || `https://placehold.co/150x150/008fd5/ffffff?text=${fallbackText}`;
+                return `
+                <tr class="hover:bg-shanaya-50/50 transition-colors">
+                    <td class="py-4 px-5">
+                        <div class="flex items-center gap-3">
+                            <img src="${photoSrc}" onerror="this.onerror=null;this.src='https://placehold.co/150x150/008fd5/ffffff?text=${fallbackText}';" 
+                                 class="w-11 h-11 rounded-xl object-cover object-top border border-slate-200 flex-shrink-0">
+                            <div>
+                                <div class="font-bold text-slate-900">${doc.name}</div>
+                                <div class="text-xs text-slate-500">${doc.specialty}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-5">
+                        <span class="px-2.5 py-1 rounded-lg bg-shanaya-50 text-shanaya-700 text-xs font-bold">${doc.poli_badge}</span>
+                        <div class="text-[11px] text-slate-400 mt-1">${doc.poli_category}</div>
+                    </td>
+                    <td class="py-4 px-5 text-xs">
+                        <div class="font-bold text-slate-800">${doc.day_1}</div>
+                        <div class="text-shanaya-600 font-semibold">${doc.time_1}</div>
+                    </td>
+                    <td class="py-4 px-5 text-xs">
+                        ${doc.day_2 ? `
+                            <div class="font-bold text-slate-800">${doc.day_2}</div>
+                            <div class="text-shanaya-600 font-semibold">${doc.time_2 || '-'}</div>
+                        ` : '<span class="text-slate-400">-</span>'}
+                    </td>
+                    <td class="py-4 px-5 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${doc.status_label === 'Cuti Sementara' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                            ${doc.status_label}
+                        </span>
+                    </td>
+                    <td class="py-4 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-2">
+                            <button onclick="openDoctorFormModal(${doc.id})" class="px-3 py-1.5 rounded-lg bg-shanaya-50 hover:bg-shanaya-600 text-shanaya-700 hover:text-white text-xs font-bold transition-colors">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                            </button>
+                            <button onclick="deleteDoctor(${doc.id})" title="Hapus Dokter" class="p-2 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openDoctorFormModal(doctorId = null) {
+            const modal = document.getElementById('doctor-form-modal');
+            const title = document.getElementById('doctor-modal-title');
+            const form = document.getElementById('admin-doctor-form');
+            form.reset();
+
+            if (doctorId) {
+                const doc = allDoctors.find(d => d.id === doctorId);
+                if (doc) {
+                    title.textContent = 'Edit Jadwal Dokter';
+                    document.getElementById('doc-id').value = doc.id;
+                    document.getElementById('doc-name').value = doc.name;
+                    document.getElementById('doc-specialty').value = doc.specialty;
+                    document.getElementById('doc-poli-category').value = doc.poli_category;
+                    document.getElementById('doc-poli-badge').value = doc.poli_badge;
+                    document.getElementById('doc-day-1').value = doc.day_1;
+                    document.getElementById('doc-time-1').value = doc.time_1;
+                    document.getElementById('doc-day-2').value = doc.day_2 || '';
+                    document.getElementById('doc-time-2').value = doc.time_2 || '';
+                    document.getElementById('doc-status-label').value = doc.status_label;
+                    document.getElementById('doc-photo-url').value = doc.photo_url || '';
+                }
+            } else {
+                title.textContent = 'Tambah Jadwal Dokter Baru';
+                document.getElementById('doc-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDoctorFormModal() {
+            const modal = document.getElementById('doctor-form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleSaveDoctor(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('doc-id').value;
+            const doctorPayload = {
+                name: document.getElementById('doc-name').value.trim(),
+                specialty: document.getElementById('doc-specialty').value.trim(),
+                poli_category: document.getElementById('doc-poli-category').value,
+                poli_badge: document.getElementById('doc-poli-badge').value.trim(),
+                day_1: document.getElementById('doc-day-1').value.trim(),
+                time_1: document.getElementById('doc-time-1').value.trim(),
+                day_2: document.getElementById('doc-day-2').value.trim(),
+                time_2: document.getElementById('doc-time-2').value.trim(),
+                status_label: document.getElementById('doc-status-label').value,
+                photo_url: document.getElementById('doc-photo-url').value.trim()
+            };
+
+            try {
+                if (supabaseClient) {
+                    if (existingId) {
+                        const { error } = await supabaseClient
+                            .from('doctors')
+                            .update(doctorPayload)
+                            .eq('id', Number(existingId));
+                        if (error) throw error;
+                    } else {
+                        const { error } = await supabaseClient
+                            .from('doctors')
+                            .insert([doctorPayload]);
+                        if (error) throw error;
+                    }
+                }
+
+                // Simpan juga ke LocalStorage agar tetap sinkron
+                let currentDocs = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCTORS) || '[]');
+                if (existingId) {
+                    const idx = currentDocs.findIndex(d => d.id === Number(existingId));
+                    if (idx !== -1) {
+                        currentDocs[idx] = { ...currentDocs[idx], ...doctorPayload };
+                    }
+                } else {
+                    currentDocs.push({ id: Date.now(), ...doctorPayload });
+                }
+                localStorage.setItem(STORAGE_KEY_DOCTORS, JSON.stringify(currentDocs));
+
+                closeDoctorFormModal();
+                await loadDoctorsData();
+                showToast(existingId ? 'Jadwal dokter berhasil diperbarui!' : 'Dokter baru berhasil ditambahkan!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan jadwal dokter: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteDoctor(doctorId) {
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from('doctors')
+                        .delete()
+                        .eq('id', doctorId);
+                    if (error) throw error;
+                }
+                const currentDocs = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCTORS) || '[]');
+                const updated = currentDocs.filter(d => d.id !== doctorId);
+                localStorage.setItem(STORAGE_KEY_DOCTORS, JSON.stringify(updated));
+
+                await loadDoctorsData();
+                showToast('Jadwal dokter berhasil dihapus.', 'info');
+            } catch (err) {
+                showToast('Gagal menghapus dokter: ' + err.message, 'error');
+            }
+        }
+
+        async function resetDefaultDoctors() {
+            localStorage.setItem(STORAGE_KEY_DOCTORS, JSON.stringify(DEFAULT_DOCTORS_DATA));
+            await loadDoctorsData();
+            showToast('Jadwal dokter dikembalikan ke pengaturan awal.', 'info');
+        }
+
+        /**
+         * ==================== ADMIN CRUD PROMO & PAKET KESEHATAN ====================
+         */
+        function renderAdminPromosTable() {
+            const tbody = document.getElementById('admin-promos-tbody');
+            if (!tbody) return;
+
+            if (allPromos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">Belum ada promo aktif. Klik "Tambah Promo Baru".</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allPromos.map(p => {
+                const fallbackImg = `https://placehold.co/200x120/008fd5/ffffff?text=Promo`;
+                const photoSrc = p.photo_url || fallbackImg;
+                return `
+                <tr class="hover:bg-shanaya-50/50 transition-colors">
+                    <td class="py-4 px-5">
+                        <div class="flex items-center gap-3.5">
+                            <img src="${photoSrc}" onerror="this.onerror=null;this.src='${fallbackImg}';"
+                                 class="w-16 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0">
+                            <div>
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">${p.badge}</span>
+                                <div class="font-bold text-slate-900 mt-1">${p.title}</div>
+                                <div class="text-[11px] text-shanaya-600 font-medium">${p.poli_target}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-5 max-w-xs">
+                        <p class="text-xs text-slate-600 line-clamp-2">${p.description}</p>
+                    </td>
+                    <td class="py-4 px-5 whitespace-nowrap">
+                        <div class="font-display font-extrabold text-shanaya-600">${p.price_label}</div>
+                        ${p.original_price ? `<div class="text-xs text-slate-400 line-through">${p.original_price}</div>` : ''}
+                    </td>
+                    <td class="py-4 px-5 text-xs text-slate-600 whitespace-nowrap">${p.valid_until}</td>
+                    <td class="py-4 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-2">
+                            <button onclick="openPromoFormModal(${p.id})" class="px-3 py-1.5 rounded-lg bg-shanaya-50 hover:bg-shanaya-600 text-shanaya-700 hover:text-white text-xs font-bold transition-colors">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                            </button>
+                            <button onclick="deletePromo(${p.id})" title="Hapus Promo" class="p-2 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openPromoFormModal(promoId = null) {
+            const modal = document.getElementById('promo-form-modal');
+            const title = document.getElementById('promo-modal-title');
+            const form = document.getElementById('admin-promo-form');
+            form.reset();
+
+            if (promoId) {
+                const promo = allPromos.find(p => p.id === promoId);
+                if (promo) {
+                    title.textContent = 'Edit Promo Kesehatan';
+                    document.getElementById('promo-id').value = promo.id;
+                    document.getElementById('promo-title').value = promo.title;
+                    document.getElementById('promo-badge').value = promo.badge;
+                    document.getElementById('promo-description').value = promo.description;
+                    document.getElementById('promo-price').value = promo.price_label;
+                    document.getElementById('promo-original-price').value = promo.original_price || '';
+                    document.getElementById('promo-valid-until').value = promo.valid_until;
+                    document.getElementById('promo-poli-target').value = promo.poli_target;
+                    document.getElementById('promo-photo-url').value = promo.photo_url || '';
+                }
+            } else {
+                title.textContent = 'Tambah Promo Baru';
+                document.getElementById('promo-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePromoFormModal() {
+            const modal = document.getElementById('promo-form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handlePromoImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('promo-photo-url').value = e.target.result;
+                showToast('Foto promo berhasil dimuat!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleSavePromo(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('promo-id').value;
+            const promoPayload = {
+                title: document.getElementById('promo-title').value.trim(),
+                badge: document.getElementById('promo-badge').value.trim(),
+                description: document.getElementById('promo-description').value.trim(),
+                price_label: document.getElementById('promo-price').value.trim(),
+                original_price: document.getElementById('promo-original-price').value.trim(),
+                valid_until: document.getElementById('promo-valid-until').value.trim(),
+                poli_target: document.getElementById('promo-poli-target').value,
+                photo_url: document.getElementById('promo-photo-url').value.trim()
+            };
+
+            try {
+                if (supabaseClient) {
+                    if (existingId) {
+                        const { error } = await supabaseClient
+                            .from('promos')
+                            .update(promoPayload)
+                            .eq('id', Number(existingId));
+                        if (error) throw error;
+                    } else {
+                        const { error } = await supabaseClient
+                            .from('promos')
+                            .insert([promoPayload]);
+                        if (error) throw error;
+                    }
+                }
+
+                let currentPromos = JSON.parse(localStorage.getItem(STORAGE_KEY_PROMOS) || '[]');
+                if (existingId) {
+                    const idx = currentPromos.findIndex(p => p.id === Number(existingId));
+                    if (idx !== -1) {
+                        currentPromos[idx] = { ...currentPromos[idx], ...promoPayload };
+                    }
+                } else {
+                    currentPromos.push({ id: Date.now(), ...promoPayload });
+                }
+                localStorage.setItem(STORAGE_KEY_PROMOS, JSON.stringify(currentPromos));
+
+                closePromoFormModal();
+                await loadPromosData();
+                showToast(existingId ? 'Promo berhasil diperbarui!' : 'Promo baru berhasil ditambahkan!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan promo: ' + err.message, 'error');
+            }
+        }
+
+        async function deletePromo(promoId) {
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from('promos')
+                        .delete()
+                        .eq('id', promoId);
+                    if (error) throw error;
+                }
+                const currentPromos = JSON.parse(localStorage.getItem(STORAGE_KEY_PROMOS) || '[]');
+                const updated = currentPromos.filter(p => p.id !== promoId);
+                localStorage.setItem(STORAGE_KEY_PROMOS, JSON.stringify(updated));
+
+                await loadPromosData();
+                showToast('Promo berhasil dihapus.', 'info');
+            } catch (err) {
+                showToast('Gagal menghapus promo: ' + err.message, 'error');
+            }
+        }
+
+        async function resetDefaultPromos() {
+            localStorage.setItem(STORAGE_KEY_PROMOS, JSON.stringify(DEFAULT_PROMOS_DATA));
+            await loadPromosData();
+            showToast('Daftar promo dikembalikan ke pengaturan awal.', 'info');
+        }
+
+        /**
+         * MODAL KONFIGURASI SUPABASE
+         */
+        function openSupabaseConfigModal() {
+            document.getElementById('sb-url-input').value = localStorage.getItem(STORAGE_KEY_SB_URL) || '';
+            document.getElementById('sb-key-input').value = localStorage.getItem(STORAGE_KEY_SB_KEY) || '';
+            const modal = document.getElementById('supabase-config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSupabaseConfigModal() {
+            const modal = document.getElementById('supabase-config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSupabaseConfig() {
+            const url = document.getElementById('sb-url-input').value.trim();
+            const key = document.getElementById('sb-key-input').value.trim();
+
+            if (!url || !key) {
+                showToast('Isi URL dan Anon Key Supabase terlebih dahulu.', 'error');
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEY_SB_URL, url);
+            localStorage.setItem(STORAGE_KEY_SB_KEY, key);
+            initSupabaseConnection();
+            closeSupabaseConfigModal();
+            loadAdminBookings();
+            showToast('Koneksi Supabase berhasil disimpan!', 'success');
+        }
+
+        function resetSupabaseConfig() {
+            localStorage.removeItem(STORAGE_KEY_SB_URL);
+            localStorage.removeItem(STORAGE_KEY_SB_KEY);
+            initSupabaseConnection();
+            closeSupabaseConfigModal();
+            loadAdminBookings();
+            showToast('Beralih ke Mode Penyimpanan Lokal.', 'info');
+        }
+
+        function copySqlSchema() {
+            const sqlText = document.getElementById('sql-schema-code').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = sqlText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Skema SQL Supabase berhasil disalin!', 'success');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-shanaya-700 text-white border-shanaya-500'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span class="flex-1">${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
